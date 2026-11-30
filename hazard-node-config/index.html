@@ -261,6 +261,10 @@
   .btn-add-node:hover { border-color: #165DFF; color: #165DFF; background: #F7F9FF; }
   .node-err { color: #F53F3F; font-size: 12px; margin: 8px 0 0 0; display: none; }
   .node-err.show { display: block; }
+  /* 详情（只读）状态的节点卡片 */
+  .node-card.ro .ro-row { display: flex; padding: 5px 0; font-size: 13px; color: #1D2129; align-items: baseline; }
+  .node-card.ro .ro-row .rk { color: #86909C; width: 96px; flex-shrink: 0; text-align: right; margin-right: 8px; }
+  .ro-mode { margin-left: auto; font-size: 12px; color: #165DFF; background: #E8F3FF; border-radius: 3px; padding: 1px 8px; }
   /* ===== 需求文档功能点标注层 ===== */
   .anno {
     display: inline-flex; align-items: center; justify-content: center;
@@ -555,8 +559,10 @@
     </div>
     <div data-page-node-id="tKrbNA4qa9xCx9JGkSNDYz" class="modal-foot">
       <span data-page-node-id="Xx8IddbIDAeBOea2UZfIh5" class="anno anno-foot" data-f="F6">F6</span>
-      <button data-page-node-id="x4ZAPvkaAHk02bDBjxV0No" class="btn btn-primary" id="btnConfirm">确认</button>
-      <button data-page-node-id="gEECb10pQGcp1ZciZVnKyd" class="btn btn-secondary" id="btnCancel">取消</button>
+      <button data-page-node-id="x4ZAPvkaAHk02bDBjxV0No" class="btn btn-primary" id="btnConfirm" style="display:none;">确认</button>
+      <button data-page-node-id="gEECb10pQGcp1ZciZVnKyd" class="btn btn-secondary" id="btnCancel" style="display:none;">取消</button>
+      <button class="btn btn-primary" id="btnEditConfig">配 置</button>
+      <button class="btn btn-secondary" id="btnCloseFoot">关 闭</button>
     </div>
   </div>
 </div>
@@ -769,17 +775,44 @@ wdMask.onclick = e => { if (e.target === wdMask) closeWithdraw(); };
 
 /* ================= 弹窗 & Tab ================= */
 const mask = document.getElementById('configMask');
+const btnConfirm = document.getElementById('btnConfirm');
+const btnCancel = document.getElementById('btnCancel');
+const btnEditConfig = document.getElementById('btnEditConfig');
+const btnCloseFoot = document.getElementById('btnCloseFoot');
+const btnAddNode = document.getElementById('btnAddNode');
+
+/* 弹窗两态：detail=详情只读 / edit=配置编辑。打开弹窗先看详情，点「配置」进入编辑 */
+let configState = 'detail';
+
+function setConfigState(state) {
+  configState = state;
+  const edit = state === 'edit';
+  btnConfirm.style.display = edit ? '' : 'none';
+  btnCancel.style.display = edit ? '' : 'none';
+  btnEditConfig.style.display = edit ? 'none' : '';
+  btnCloseFoot.style.display = edit ? 'none' : '';
+  btnAddNode.style.display = edit ? '' : 'none';
+  renderNodes();
+}
 
 function openModal() {
-  savedSnapshot = JSON.stringify(flowData);
+  configState = 'detail';
   renderTabs();
-  renderNodes();
+  setConfigState('detail');
   mask.classList.add('show');
 }
-function closeModal(save) {
-  if (!save) flowData = JSON.parse(savedSnapshot);
+/* 点「配置」：此时才锁定快照，取消/关闭时还原到进入编辑前的状态 */
+function enterEdit() {
+  savedSnapshot = JSON.stringify(flowData);
+  setConfigState('edit');
+  renderTabs();
+}
+function closeModal() {
+  if (configState === 'edit') {
+    flowData = JSON.parse(savedSnapshot);
+    applyUiText();   /* 取消还原流程数据后，恢复自定义界面文案 */
+  }
   mask.classList.remove('show');
-  applyUiText();   /* 取消还原流程数据后，恢复自定义界面文案 */
   renderList();
 }
 
@@ -825,6 +858,21 @@ function showErr(msg) {
 
 function renderNodes() {
   const nodes = flowData[activeTab].nodes;
+  /* 详情态：只读卡片，仅展示名称/方式/审批人，无任何操作 */
+  if (configState === 'detail') {
+    nodesArea.innerHTML = nodes.length ? nodes.map((n, i) => `
+      <div class="node-card ro" data-i="${i}">
+        <div class="node-card-head">
+          <span class="node-badge">第 ${i + 1} 级</span>
+          ${i === 0 ? '<span class="anno" data-f="F3">F3</span>' : ''}
+          <span class="ro-mode">${n.mode}</span>
+        </div>
+        <div class="ro-row"><span class="rk">节点名称：</span><span>${escapeHtml(n.name) || '—'}</span></div>
+        <div class="ro-row"><span class="rk">审批人：</span><span>${n.persons.length ? escapeHtml(n.persons.join('、')) : '<span style="color:#F53F3F">未配置</span>'}</span></div>
+      </div>`).join('') : '<div style="padding:22px 0;text-align:center;color:#86909C;font-size:13px;background:#F7F8FA;border-radius:6px;">暂无审批节点，点下方「配置」按钮添加</div>';
+    syncAllPriorities();
+    return;
+  }
   if (!nodes.length) {
     nodesArea.innerHTML = '<div style="padding:22px 0;text-align:center;color:#86909C;font-size:13px;background:#F7F8FA;border-radius:6px;">暂无审批节点，点击下方按钮添加</div>';
     return;
@@ -986,8 +1034,8 @@ document.getElementById('btnAddNode').onclick = () => {
   }
 };
 
-/* 确认：仅校验完整性（配置本身已即时生效） */
-document.getElementById('btnConfirm').onclick = () => {
+/* 确认（配置态）：校验完整性 → 保存生效 → 回到详情态展示最新配置 */
+btnConfirm.onclick = () => {
   const nodes = flowData[activeTab].nodes;
   for (let i = 0; i < nodes.length; i++) {
     const n = nodes[i];
@@ -1001,11 +1049,22 @@ document.getElementById('btnConfirm').onclick = () => {
   /* 记录更新人与更新时间 */
   flowData[activeTab].updatedBy = '胡伟峰';
   flowData[activeTab].updatedAt = nowStr();
-  closeModal(true);
+  renderList();
+  renderTabs();
+  setConfigState('detail');
+  showToast('验收节点配置已保存，已回到详情');
 };
-document.getElementById('btnCancel').onclick = () => closeModal(false);
-document.getElementById('btnCloseConfig').onclick = () => closeModal(false);
-mask.addEventListener('click', e => { if (e.target === mask) closeModal(false); });
+/* 取消（配置态）：还原到进入编辑前的状态，回到详情态 */
+btnCancel.onclick = () => {
+  flowData = JSON.parse(savedSnapshot);
+  renderTabs();
+  applyUiText();
+  setConfigState('detail');
+};
+btnCloseFoot.onclick = closeModal;
+document.getElementById('btnCloseConfig').onclick = closeModal;
+mask.addEventListener('click', e => { if (e.target === mask) closeModal(); });
+btnEditConfig.onclick = enterEdit;
 
 document.getElementById('btnOpenConfig').onclick = openModal;
 
@@ -1125,8 +1184,13 @@ function bindPanelItems() {
     item.onclick = e => {
       if (editMode || e.target.closest('.ap-edit-form')) return;
       const k = item.dataset.f;
-      if (FEATURES[k].inModal && !mask.classList.contains('show')) openModal();
-      if (!FEATURES[k].inModal && mask.classList.contains('show')) mask.classList.remove('show');
+      /* 编辑相关功能点（F3 节点内联 / F4 添加节点 / F6 确认取消）需在配置态展示 */
+      const EDIT_FEATURES = ['F3', 'F4', 'F6'];
+      if (FEATURES[k].inModal) {
+        if (!mask.classList.contains('show')) openModal();
+        if (EDIT_FEATURES.includes(k) && configState === 'detail') enterEdit();
+      }
+      if (!FEATURES[k].inModal && mask.classList.contains('show')) closeModal();
       annoPanel.classList.remove('show');
       setTimeout(() => {
         const target = document.querySelector(`.anno[data-f="${k}"]`);
