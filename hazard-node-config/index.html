@@ -1,0 +1,1366 @@
+<!DOCTYPE html>
+<html data-page-node-id="bj4HStOY910rOwLPjFj6M0" lang="zh-CN"><head data-page-node-id="MmNnpqT3bYCJwUHH0FrcJG">
+<meta data-page-node-id="4JF7KHJW9bQoGQFdHArqgW" charset="UTF-8">
+<meta data-page-node-id="XqNSZGN7GcPI5ZiKAYibSu" name="viewport" content="width=device-width, initial-scale=1.0">
+<title data-page-node-id="KCskRzqW2kci8BnD1E7Ku0" data-pnid-children="WXoa0q2Erw5FdjjV9NDCIq">隐患督办 - 验收节点配置（按隐患等级分流程）</title>
+<style data-page-node-id="LBFZWqJT4GKvBHndUHvZbV" data-pnid-children="ASLGJD9RSmpvsnYztzkgA5">
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    font-family: "PingFang SC", "Microsoft YaHei", -apple-system, sans-serif;
+    font-size: 14px; color: #1D2129; background: #F2F3F5; overflow: hidden;
+  }
+  /* ========== 顶部栏 ========== */
+  .topbar {
+    height: 48px; background: #1C2B6D; color: #fff;
+    display: flex; align-items: center; padding: 0 16px; gap: 20px;
+  }
+  .topbar .tb-item { display: flex; align-items: center; gap: 6px; cursor: pointer; font-size: 14px; }
+  .topbar .tb-right { margin-left: auto; display: flex; align-items: center; gap: 18px; }
+  .topbar .org-select { background: rgba(255,255,255,.12); border-radius: 4px; padding: 4px 10px; font-size: 13px; }
+  .topbar .badge { position: relative; }
+  .topbar .badge .num {
+    position: absolute; top: -8px; right: -12px; background: #F53F3F; font-size: 11px;
+    padding: 0 4px; border-radius: 8px; line-height: 16px;
+  }
+  .topbar .avatar {
+    width: 26px; height: 26px; border-radius: 50%; background: #F7BA1E; color: #fff;
+    display: flex; align-items: center; justify-content: center; font-size: 12px;
+  }
+  /* ========== 布局 ========== */
+  .layout { display: flex; height: calc(100vh - 48px); }
+  /* ========== 侧边栏 ========== */
+  .sidebar {
+    width: 200px; background: #2A3A8C; color: #D6DEF7; flex-shrink: 0;
+    overflow-y: auto; padding-bottom: 20px;
+  }
+  .sidebar .side-group {
+    padding: 10px 16px 4px; font-size: 13px; color: #AEBBE8; display: flex; align-items: center; gap: 6px;
+  }
+  .sidebar .side-item {
+    display: flex; align-items: center; gap: 8px; padding: 11px 16px; cursor: pointer;
+    font-size: 14px; position: relative; white-space: nowrap;
+  }
+  .sidebar .side-item:hover { background: rgba(255,255,255,.06); }
+  .sidebar .side-item.active { background: #4C5FBF; color: #fff; }
+  .sidebar .side-item .arrow { margin-left: auto; font-size: 10px; opacity: .7; }
+  .sidebar .side-item .dot { width: 14px; height: 14px; border: 1.2px solid currentColor; border-radius: 3px; opacity: .8; flex-shrink: 0; }
+  .sidebar .side-item.sub { padding-left: 38px; }
+  /* ========== 主区域 ========== */
+  .main { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+  .page-tabs { background: #fff; padding: 0 16px; display: flex; gap: 4px; border-bottom: 1px solid #E5E6EB; }
+  .page-tabs .ptab {
+    padding: 9px 14px; font-size: 13px; color: #4E5969; cursor: pointer; border-radius: 4px 4px 0 0;
+  }
+  .page-tabs .ptab.active { color: #165DFF; background: #F2F3F5; font-weight: 500; }
+  .page-tabs .ptab .close { margin-left: 6px; color: #86909C; }
+  .content { flex: 1; overflow-y: auto; padding: 0; }
+  /* 筛选区 */
+  .filter-bar { background: #fff; padding: 16px 16px 4px; display: flex; flex-wrap: wrap; gap: 12px 16px; align-items: center; }
+  .f-item { display: flex; align-items: center; gap: 8px; }
+  .f-item label { color: #4E5969; font-size: 13px; white-space: nowrap; }
+  .f-input, .f-select {
+    height: 32px; border: 1px solid #E5E6EB; border-radius: 4px; padding: 0 10px;
+    font-size: 13px; color: #86909C; background: #fff; min-width: 150px;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  }
+  .f-input.wide { min-width: 220px; }
+  .f-select .caret { color: #86909C; font-size: 10px; }
+  .f-more { color: #165DFF; font-size: 13px; cursor: pointer; display: flex; align-items: center; gap: 4px; }
+  .btn {
+    height: 32px; padding: 0 16px; border-radius: 4px; border: 1px solid transparent;
+    font-size: 13px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;
+    transition: transform .15s ease;
+  }
+  .btn:active { transform: scale(.97); }
+  .btn-primary { background: #165DFF; color: #fff; }
+  .btn-primary:hover { background: #4080FF; }
+  .btn-secondary { background: #fff; border-color: #E5E6EB; color: #4E5969; }
+  .btn-secondary:hover { border-color: #165DFF; color: #165DFF; }
+  .filter-actions { display: flex; gap: 10px; }
+  .filter-check { display: flex; align-items: center; gap: 6px; color: #4E5969; font-size: 13px; cursor: pointer; }
+  .filter-check .box { width: 14px; height: 14px; border: 1px solid #C9CDD4; border-radius: 2px; background: #165DFF; position: relative; }
+  .filter-check .box::after { content: ""; position: absolute; left: 3px; top: 0px; width: 5px; height: 8px; border: solid #fff; border-width: 0 1.6px 1.6px 0; transform: rotate(45deg); }
+  /* 操作条 + 表格 */
+  .table-wrap { background: #fff; margin-top: 12px; padding: 16px; }
+  .table-toolbar { display: flex; align-items: center; margin-bottom: 14px; }
+  .table-toolbar .btn-primary { margin-left: auto; }
+  table.list { width: 100%; border-collapse: collapse; }
+  table.list th, table.list td {
+    border-bottom: 1px solid #E5E6EB; padding: 12px 10px; text-align: left; font-size: 13px;
+  }
+  table.list th { background: #F7F8FA; color: #4E5969; font-weight: 500; white-space: nowrap; }
+  table.list td.ell { max-width: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .tag { display: inline-block; padding: 1px 8px; border-radius: 3px; font-size: 12px; }
+  .tag-red { background: #FFECE8; color: #F53F3F; }
+  .tag-orange { background: #FFF3E8; color: #FF7D00; }
+  .link { color: #165DFF; cursor: pointer; margin-right: 12px; }
+  .link:last-child { margin-right: 0; }
+  .link.disabled { color: #C9CDD4; cursor: not-allowed; }
+  /* 隐患状态标签（独立列，仅三种取值：整改中 / 已整改 / 已验收） */
+  .st {
+    display: inline-block; padding: 2px 8px; border-radius: 3px; font-size: 12px;
+    vertical-align: 1px; font-weight: 400; white-space: nowrap;
+  }
+  .st-orange { background: #FFF3E8; color: #D46B08; }  /* 整改中：进行中 */
+  .st-blue   { background: #E8F3FF; color: #165DFF; }  /* 已整改：待验收 */
+  .st-green  { background: #E8FFEA; color: #00B42A; }  /* 已验收：终态 */
+  /* 撤回确认弹窗 */
+  .wd-modal { width: 480px; }
+  .wd-info {
+    background: #F7F8FA; border-radius: 4px; padding: 12px 14px;
+    font-size: 13px; color: #4E5969; line-height: 1.95;
+  }
+  .wd-info b { color: #1D2129; font-weight: 500; }
+  .wd-note { color: #86909C; font-size: 12px; margin: 10px 0 4px; line-height: 1.7; }
+  /* 轻提示 */
+  .toast {
+    position: fixed; left: 50%; top: 24px; transform: translateX(-50%); z-index: 500;
+    background: #1D2129; color: #fff; padding: 9px 16px; border-radius: 5px;
+    font-size: 13px; box-shadow: 0 6px 20px rgba(0,0,0,.2); display: none;
+  }
+  .toast.show { display: block; }
+  .table-footer { display: flex; align-items: center; justify-content: flex-end; gap: 10px; padding-top: 14px; color: #4E5969; font-size: 13px; }
+  .pager { display: flex; align-items: center; gap: 6px; }
+  .pager .pg {
+    min-width: 28px; height: 28px; border: 1px solid #E5E6EB; border-radius: 4px; background: #fff;
+    display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 13px;
+  }
+  .pager .pg.active { background: #165DFF; color: #fff; border-color: #165DFF; }
+  select.pg-size { height: 28px; border: 1px solid #E5E6EB; border-radius: 4px; color: #4E5969; }
+  /* ========== 弹窗 ========== */
+  .modal-mask {
+    position: fixed; inset: 0; background: rgba(29,33,41,.45); z-index: 100;
+    display: none; align-items: flex-start; justify-content: center; overflow-y: auto; padding: 8vh 16px 40px;
+  }
+  .modal-mask.show { display: flex; }
+  .modal {
+    width: 820px; background: #fff; border-radius: 8px; box-shadow: 0 8px 40px rgba(0,0,0,.2);
+    max-height: 84vh; display: flex; flex-direction: column;
+  }
+  .modal-head {
+    display: flex; align-items: center; padding: 18px 24px; border-bottom: 1px solid #E5E6EB;
+  }
+  .modal-title { font-size: 16px; font-weight: 600; color: #1D2129; }
+  .modal-close {
+    margin-left: auto; border: none; background: none; font-size: 16px; color: #86909C; cursor: pointer;
+  }
+  .modal-body { padding: 16px 24px 8px; overflow-y: auto; }
+  .modal-foot { padding: 14px 24px; display: flex; justify-content: flex-end; gap: 10px; border-top: 1px solid #F2F3F5; }
+  .mfield { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+  .mfield > label { width: 96px; text-align: right; color: #4E5969; font-size: 13px; flex-shrink: 0; }
+  .org-input {
+    width: 300px; height: 32px; border: 1px solid #E5E6EB; border-radius: 4px; padding: 0 10px;
+    font-size: 13px; color: #1D2129; background: #fff; display: flex; align-items: center;
+  }
+  /* Tab 切换 */
+  .level-tabs { display: flex; gap: 24px; border-bottom: 1px solid #E5E6EB; margin: 2px 0 14px 0; }
+  .level-tab {
+    padding: 8px 2px; font-size: 14px; color: #4E5969; cursor: pointer; position: relative; white-space: nowrap;
+  }
+  .level-tab.active { color: #165DFF; font-weight: 500; }
+  .level-tab.active::after {
+    content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: #165DFF; border-radius: 1px;
+  }
+  .level-tip {
+    margin: 0 0 10px 0; padding: 7px 12px; background: #F2F3F5; border-radius: 4px;
+    color: #86909C; font-size: 12px; display: flex; gap: 6px; align-items: center;
+  }
+  .update-info {
+    margin: 0 0 12px 0; padding: 0 2px; color: #86909C; font-size: 12px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .update-info b { color: #4E5969; font-weight: 500; }
+  /* ===== 节点卡片（内联编辑，即时生效） ===== */
+  .nodes-area { margin-bottom: 12px; }
+  .node-card {
+    background: #F7F8FA; border: 1px solid transparent; border-radius: 6px;
+    padding: 12px 14px 12px; margin-bottom: 12px;
+    transition: border-color .2s ease, background .2s ease;
+  }
+  .node-card:hover { border-color: #C9CDD4; }
+  .node-card.invalid { border-color: #F53F3F; background: #FFF7F6; }
+  .node-card-head { display: flex; align-items: center; margin-bottom: 10px; }
+  .node-badge {
+    background: #E8F3FF; color: #165DFF; font-size: 12px; border-radius: 10px; padding: 2px 12px; font-weight: 500;
+  }
+  .node-card-head .ops { margin-left: auto; display: flex; align-items: center; gap: 2px; }
+  .op-btn {
+    width: 24px; height: 24px; border: none; background: none; border-radius: 4px; cursor: pointer;
+    color: #86909C; font-size: 13px; display: flex; align-items: center; justify-content: center;
+    transition: background .15s ease;
+  }
+  .op-btn:hover { background: #E5E6EB; color: #1D2129; }
+  .op-btn.disabled { color: #C9CDD4; cursor: not-allowed; }
+  .op-btn.disabled:hover { background: none; color: #C9CDD4; }
+  .op-btn.del:hover { background: #FFECE8; color: #F53F3F; }
+  .node-row { display: flex; align-items: center; gap: 20px; margin-bottom: 10px; flex-wrap: wrap; }
+  .node-row:last-child { margin-bottom: 0; }
+  .node-row .nf { display: flex; align-items: center; gap: 8px; }
+  .node-row .nf > span.label { color: #4E5969; font-size: 13px; }
+  .node-row .nf > span.label i { color: #F53F3F; font-style: normal; margin-right: 2px; }
+  .ninput {
+    width: 190px; height: 32px; border: 1px solid #E5E6EB; border-radius: 4px; padding: 0 10px;
+    font-size: 13px; color: #1D2129; outline: none; background: #fff;
+    transition: border-color .15s ease;
+  }
+  .ninput:focus { border-color: #165DFF; }
+  .char-count { color: #86909C; font-size: 12px; margin-left: 4px; }
+  .radio-group { display: flex; gap: 16px; align-items: center; }
+  .radio-item { display: flex; align-items: center; gap: 6px; font-size: 13px; color: #1D2129; cursor: pointer; user-select: none; }
+  .radio-item .r {
+    width: 14px; height: 14px; border-radius: 50%; border: 1px solid #C9CDD4; background: #fff; position: relative;
+    transition: border-color .15s ease;
+  }
+  .radio-item.on .r { border-color: #165DFF; }
+  .radio-item.on .r::after {
+    content: ""; position: absolute; left: 3px; top: 3px; width: 6px; height: 6px; border-radius: 50%; background: #165DFF;
+  }
+  /* 审批人选择（卡片内） */
+  .person-select { position: relative; flex: 1; min-width: 320px; }
+  .person-box {
+    min-height: 32px; border: 1px solid #E5E6EB; border-radius: 4px; background: #fff;
+    padding: 3px 30px 3px 6px; display: flex; flex-wrap: wrap; gap: 4px; align-items: center; cursor: pointer;
+    position: relative; transition: border-color .15s ease;
+  }
+  .person-box:hover, .person-box.open { border-color: #165DFF; }
+  .person-box::after {
+    content: ""; position: absolute; right: 12px; top: 13px; width: 7px; height: 7px;
+    border: solid #86909C; border-width: 0 1.4px 1.4px 0; transform: rotate(45deg);
+  }
+  .person-box .ph { color: #86909C; font-size: 13px; padding: 2px 4px; }
+  .p-tag {
+    background: #F2F3F5; border-radius: 3px; padding: 1px 6px; font-size: 12px; color: #4E5969;
+    display: inline-flex; align-items: center; gap: 4px;
+  }
+  .p-tag .x { color: #86909C; cursor: pointer; font-size: 12px; }
+  .p-tag .x:hover { color: #F53F3F; }
+  .person-dd {
+    position: absolute; top: 36px; left: 0; right: 0; background: #fff; border: 1px solid #E5E6EB;
+    border-radius: 6px; box-shadow: 0 4px 16px rgba(0,0,0,.08); z-index: 30; display: none; max-height: 190px; overflow-y: auto;
+  }
+  .person-dd.show { display: block; }
+  .person-dd .pd-item {
+    display: flex; align-items: center; gap: 8px; padding: 8px 12px; font-size: 13px; cursor: pointer;
+  }
+  .person-dd .pd-item:hover { background: #F7F8FA; }
+  .person-dd .pd-item .role { color: #86909C; font-size: 12px; margin-left: auto; }
+  .person-dd .cb {
+    width: 14px; height: 14px; border: 1px solid #C9CDD4; border-radius: 2px; flex-shrink: 0; position: relative;
+  }
+  .pd-item.on .cb { background: #165DFF; border-color: #165DFF; }
+  .pd-item.on .cb::after {
+    content: ""; position: absolute; left: 3.5px; top: .5px; width: 4px; height: 8px;
+    border: solid #fff; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg);
+  }
+  /* 添加节点 */
+  .btn-add-node {
+    width: 100%; border-style: dashed; background: #fff; border-color: #C9CDD4; color: #4E5969;
+    height: 38px; justify-content: center;
+  }
+  .btn-add-node:hover { border-color: #165DFF; color: #165DFF; background: #F7F9FF; }
+  .node-err { color: #F53F3F; font-size: 12px; margin: 8px 0 0 0; display: none; }
+  .node-err.show { display: block; }
+  /* ===== 需求文档功能点标注层 ===== */
+  .anno {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-width: 27px; height: 18px; padding: 0 6px;
+    background: #722ED1; color: #fff; border-radius: 9px;
+    font-size: 11px; font-weight: 600; line-height: 1; letter-spacing: .3px;
+    cursor: help; vertical-align: middle; flex-shrink: 0;
+    box-shadow: 0 1px 3px rgba(114,46,209,.25); user-select: none;
+  }
+  .anno.on-primary { background: #fff; color: #722ED1; box-shadow: none; }
+  .anno.anno-tab { margin-left: auto; align-self: center; }
+  .anno.anno-foot { margin-right: auto; }
+  body.anno-off .anno { display: none; }
+  .anno.flash { animation: annoFlash 1.6s ease; }
+  @keyframes annoFlash {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(114,46,209,0); }
+    20%, 60% { box-shadow: 0 0 0 5px rgba(114,46,209,.35); }
+  }
+  /* 悬浮说明卡 */
+  .anno-tip {
+    position: fixed; z-index: 999; max-width: 310px; width: max-content;
+    background: #1D2129; color: #fff; border-radius: 6px; padding: 10px 12px;
+    font-size: 12px; line-height: 1.6; box-shadow: 0 6px 24px rgba(0,0,0,.22);
+    display: none; pointer-events: none;
+  }
+  .anno-tip.show { display: block; }
+  .anno-tip .t-head { font-weight: 600; margin-bottom: 4px; }
+  .anno-tip .t-head .t-no { color: #B37FEB; margin-right: 6px; }
+  .anno-tip .t-desc { color: #D6DEF7; }
+  /* 工具栏开关 */
+  .anno-switch {
+    display: inline-flex; align-items: center; gap: 6px; font-size: 13px;
+    color: #4E5969; cursor: pointer; user-select: none; margin-right: 10px;
+  }
+  .anno-switch input { accent-color: #722ED1; cursor: pointer; }
+  .mfield .mctl { display: flex; align-items: center; gap: 10px; }
+  /* 功能点一览面板 */
+  .anno-panel {
+    position: fixed; top: 0; right: 0; bottom: 0; width: 380px; z-index: 300;
+    background: #fff; box-shadow: -6px 0 24px rgba(0,0,0,.14);
+    transform: translateX(100%); transition: transform .25s ease;
+    display: flex; flex-direction: column;
+  }
+  .anno-panel.show { transform: translateX(0); }
+  .anno-panel .ap-head { display: flex; align-items: center; padding: 16px 20px; border-bottom: 1px solid #E5E6EB; }
+  .anno-panel .ap-head h3 { font-size: 15px; color: #1D2129; margin: 0; }
+  .anno-panel .ap-head .ap-close { margin-left: auto; border: none; background: none; font-size: 16px; color: #86909C; cursor: pointer; }
+  .anno-panel .ap-sub { padding: 10px 20px; color: #86909C; font-size: 12px; background: #F7F8FA; }
+  .anno-panel .ap-list { flex: 1; overflow-y: auto; padding: 12px 20px 24px; }
+  .ap-item {
+    border: 1px solid #E5E6EB; border-radius: 6px; padding: 10px 12px; margin-bottom: 10px; cursor: pointer;
+    transition: border-color .15s ease, background .15s ease;
+  }
+  .ap-item:hover { border-color: #722ED1; background: #FAF7FF; }
+  .ap-item .ap-title { font-size: 13px; font-weight: 600; color: #1D2129; display: flex; align-items: center; gap: 8px; }
+  .ap-item .ap-no { background: #722ED1; color: #fff; border-radius: 4px; padding: 1px 6px; font-size: 11px; }
+  .ap-item .ap-desc { font-size: 12px; color: #4E5969; line-height: 1.6; margin-top: 5px; }
+  .ap-item .ap-pos { font-size: 11px; color: #86909C; margin-top: 4px; }
+  .anno-panel .ap-foot { padding: 10px 20px; border-top: 1px solid #E5E6EB; color: #86909C; font-size: 11px; }
+  /* 文案编辑模式 */
+  .anno-panel .ap-tools {
+    display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+    padding: 10px 20px; border-bottom: 1px solid #E5E6EB; background: #fff;
+  }
+  .ap-tools .anno-switch { margin-right: 0; font-size: 12px; }
+  .ap-tools .mini-btn {
+    border: 1px solid #C9CDD4; background: #fff; color: #4E5969; border-radius: 4px;
+    padding: 4px 9px; font-size: 12px; cursor: pointer; font-family: inherit;
+  }
+  .ap-tools .mini-btn:hover { border-color: #722ED1; color: #722ED1; }
+  .ap-item.editing { cursor: default; }
+  .ap-item.editing:hover { border-color: #E5E6EB; background: #fff; }
+  .ap-edit-form {
+    margin-top: 9px; padding-top: 9px; border-top: 1px dashed #E5E6EB;
+    display: flex; flex-direction: column; gap: 7px;
+  }
+  .ap-edit-form label, .ap-ui-block label {
+    display: flex; flex-direction: column; gap: 3px; font-size: 11px; color: #86909C;
+  }
+  .ap-edit-form input, .ap-edit-form textarea, .ap-edit-form select,
+  .ap-ui-block input, .ap-ui-block textarea {
+    width: 100%; box-sizing: border-box; border: 1px solid #C9CDD4; border-radius: 4px;
+    padding: 5px 8px; font-size: 12px; color: #1D2129; font-family: inherit; background: #fff;
+  }
+  .ap-edit-form input:focus, .ap-edit-form textarea:focus, .ap-edit-form select:focus,
+  .ap-ui-block input:focus, .ap-ui-block textarea:focus { outline: none; border-color: #722ED1; }
+  .ap-edit-form textarea, .ap-ui-block textarea { resize: vertical; min-height: 54px; line-height: 1.55; }
+  .ap-edit-form .row2 { display: flex; gap: 8px; }
+  .ap-edit-form .row2 > div { flex: 1; }
+  .ap-ui-block {
+    border: 1px solid #E5E6EB; border-radius: 6px; padding: 10px 12px;
+    margin-bottom: 10px; background: #FAFAFB; display: flex; flex-direction: column; gap: 8px;
+  }
+  .ap-ui-block .ub-title { font-size: 13px; font-weight: 600; color: #1D2129; }
+  .ap-ui-block .ub-hint { font-size: 11px; color: #86909C; margin-top: -4px; }
+  .ap-copy-box {
+    position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%);
+    width: 560px; max-width: 90vw; z-index: 400; background: #fff; border-radius: 8px;
+    box-shadow: 0 8px 32px rgba(0,0,0,.22); padding: 16px; display: none;
+  }
+  .ap-copy-box.show { display: block; }
+  .ap-copy-box h4 { margin: 0 0 8px; font-size: 14px; color: #1D2129; }
+  .ap-copy-box p { margin: 0 0 8px; font-size: 12px; color: #86909C; }
+  .ap-copy-box textarea {
+    width: 100%; box-sizing: border-box; height: 260px; border: 1px solid #C9CDD4;
+    border-radius: 4px; padding: 8px; font-size: 12px; line-height: 1.5;
+    font-family: inherit; resize: vertical;
+  }
+  .ap-copy-box .cb-foot { text-align: right; margin-top: 10px; }
+  /* ========== 隐患详情页（按系统截图还原） ========== */
+  #listView { min-height: 100%; }
+  .dv { background: #F2F3F5; min-height: 100%; padding-bottom: 24px; }
+  .dv-head {
+    background: #fff; height: 44px; display: flex; align-items: center; gap: 8px;
+    padding: 0 20px; border-bottom: 1px solid #E5E6EB; margin-bottom: 12px;
+  }
+  .dv-title { color: #165DFF; font-size: 14px; font-weight: 500; }
+  .dv-ico {
+    color: #165DFF; font-size: 11px; border: 1px solid #165DFF; border-radius: 2px;
+    padding: 0 3px; line-height: 14px;
+  }
+  .dv-steps {
+    background: #fff; border: 1px solid #E5E6EB; margin: 0 16px 12px;
+    padding: 28px 40px 32px; display: flex; align-items: flex-start;
+  }
+  .dv-step { display: flex; align-items: flex-start; gap: 10px; flex: 0 0 auto; }
+  .dv-step .circle {
+    width: 36px; height: 36px; border-radius: 50%; background: #C9CDD4; color: #fff;
+    display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0;
+  }
+  .dv-step.on .circle { background: #165DFF; }
+  .dv-step .nm { font-size: 14px; font-weight: 600; color: #C9CDD4; line-height: 20px; }
+  .dv-step.on .nm { color: #165DFF; }
+  .dv-step .sub { font-size: 12px; color: #C9CDD4; line-height: 18px; margin-top: 2px; white-space: nowrap; }
+  .dv-step.on .sub { color: #165DFF; }
+  .dv-line { flex: 1; height: 1px; background: #E5E6EB; margin: 18px 20px 0; min-width: 40px; }
+  .dv-card { background: #fff; border: 1px solid #E5E6EB; margin: 0 16px; }
+  .dv-card-title {
+    font-size: 14px; font-weight: 600; color: #1D2129; padding: 14px 20px;
+    border-bottom: 1px solid #F2F3F5; display: flex; align-items: center; gap: 8px;
+  }
+  .dv-card-title::before { content: ""; width: 3px; height: 14px; background: #165DFF; border-radius: 2px; }
+  .dv-grid { display: grid; grid-template-columns: 1fr 1fr; padding: 14px 20px 22px; column-gap: 24px; }
+  .dv-field { display: flex; font-size: 13px; line-height: 1.9; padding: 7px 0; min-height: 40px; }
+  .dv-field .lb { flex: 0 0 190px; text-align: right; padding-right: 14px; color: #86909C; white-space: nowrap; }
+  .dv-field .vl { flex: 1; color: #1D2129; word-break: break-all; }
+  .dv-field.full { grid-column: 1 / -1; }
+  .dv-lv {
+    display: inline-block; border: 1px solid #F53F3F; color: #F53F3F; border-radius: 2px;
+    padding: 0 8px; font-size: 12px; line-height: 20px;
+  }
+  .dv-lv.a { border-color: #FF7D00; color: #FF7D00; }
+  .dv-foot { display: flex; justify-content: flex-end; margin: 16px 16px 0; }
+</style>
+</head>
+<body data-page-node-id="7kCuq55ZPZmONCjkS2bt83" style="">
+
+<!-- 顶部栏 -->
+<div data-page-node-id="DvUIRqx1wZaAE0TSpr3zRN" class="topbar" style="background-color:rgb(68,114,196)">
+  <div data-page-node-id="X8KqRN5z1aXJ5ukqmqsXc5" class="tb-item">☰ 菜单总览</div>
+  <div data-page-node-id="VWFgp7yzsThLI0CMfEFqWb" class="tb-item">⊞ 跟踪工作台</div>
+  <div data-page-node-id="JIqF22VGF3C5uIhWacTtLg" class="tb-right">
+    <div data-page-node-id="XFI8ZnOaemz6ZWModnTHz1" class="org-select">中国中化 ▾</div>
+    <div data-page-node-id="mQGZBOqlKHnnhVpFMq86AC" class="badge"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" style="vertical-align:-2px;"><path d="M8 1.5a4.5 4.5 0 0 0-4.5 4.5c0 3-1.2 4.2-1.7 4.8-.2.3 0 .7.4.7h11.6c.4 0 .6-.4.4-.7-.5-.6-1.7-1.8-1.7-4.8A4.5 4.5 0 0 0 8 1.5Z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><path d="M6.5 13.5a1.6 1.6 0 0 0 3 0" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg><span data-page-node-id="vPGKWCM7dgJsgCusNQwSfz" class="num">99+</span></div>
+    <div data-page-node-id="rEFTM3CTAX59qqR0aaQaBX" style="display:flex;align-items:center;gap:8px"><div data-page-node-id="2x494E8eXcAZn4J2BhvA7Q" class="avatar">胡</div>胡伟峰</div>
+  </div>
+</div>
+
+<div data-page-node-id="P7xr5VPbB9aFDFlqQFooYl" class="layout">
+  <!-- 侧边栏 -->
+  <div data-page-node-id="5e9zzOsrtAI6yH3bkVOnGa" class="sidebar" style="background-color:rgb(47,84,150)">
+    <div data-page-node-id="FPMQynL7VAVnDI9UQHugVe" class="side-group"><svg width="13" height="13" viewBox="0 0 16 16" fill="none"><path d="M8 1.5 13.5 3.5v4.2c0 3.4-2.3 5.7-5.5 6.8-3.2-1.1-5.5-3.4-5.5-6.8V3.5L8 1.5Z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><path d="m5.8 7.8 1.6 1.6 2.8-3" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg> 监管侧</div>
+    <div data-page-node-id="BlKgR5vKbqqK4WKtLdhCNK" class="side-item"><span data-page-node-id="xVTmkoc2DuCwJ6SwByrtFi" class="dot"></span>高处作业<span data-page-node-id="e8XZy5EUDggynbOZ5UOTLC" class="arrow">›</span></div>
+    <div data-page-node-id="QRF1UFRvVHrQ9eJLG6rhVn" class="side-item"><span data-page-node-id="5uAZEkL516iK8IJ5EpCZ16" class="dot"></span>临时用电<span data-page-node-id="yW0i4k69i1dniCIuMsi0IU" class="arrow">›</span></div>
+    <div data-page-node-id="KatUcVHVbHHrDzLNdVJPcz" class="side-item"><span data-page-node-id="PZnZIj6jEIAQOhkENpUGOQ" class="dot"></span>双重预防<span data-page-node-id="BAFonY81SsOZCr3JVhXryf" class="arrow">›</span></div>
+    <div data-page-node-id="KU4loyFXGLhaSQtTDnvfZh" class="side-item sub"><span data-page-node-id="GhQJHgNCXEO0YgwtF2XO0O" class="dot"></span>数据填报监控</div>
+    <div data-page-node-id="SBhmLHVqgzaKEjEhFvHFZh" class="side-item"><span data-page-node-id="CjS0LHUdca944xriG27J3V" class="dot"></span>数据看板<span data-page-node-id="J5DM18qNACw0ZdbMZYQzZ6" class="arrow">›</span></div>
+    <div data-page-node-id="ltZnju891EurgONNsDjHSm" class="side-item"><span data-page-node-id="ATRTqYDIVotM4SMKTeLtO2" class="dot"></span>风险提示清单<span data-page-node-id="mjlXO24KoPEIwQgCe9httT" class="arrow">›</span></div>
+    <div data-page-node-id="qmcH86J1ABQKffR30AI62W" class="side-item"><span data-page-node-id="x9YxdouMZO2UBmuG8YEbD8" class="dot"></span>风险作业清单<span data-page-node-id="3LQsDI5pUPPbkbuXGEbiRn" class="arrow">›</span></div>
+    <div data-page-node-id="5z9q5Zu0aBxrxPE1TcJQ4r" class="side-item"><span data-page-node-id="BcHiBZGHAyDWxDlH6CqObc" class="dot"></span>风险隐患清单<span data-page-node-id="vkFqQ5ToDl5O64YClmYgmt" class="arrow">›</span></div>
+    <div data-page-node-id="vhpD7nUBMO8J38iGaLSRk2" class="side-item"><span data-page-node-id="ro8QJCTDxMK4kgfbKmjLeC" class="dot"></span>隐患清单<span data-page-node-id="jNwAapHGZPNIvfctVYSnMk" class="arrow">›</span></div>
+    <div data-page-node-id="8eSgFm2yGAAJPEQuiRzu6s" class="side-item active"><span data-page-node-id="7KkqKk2nN0y4MLu6tgJGIU" class="dot"></span>隐患督办<span data-page-node-id="Mph7vyVpDsAZyRv6aXhdZX" class="arrow">⌄</span></div>
+    <div data-page-node-id="yGltlLVumgpFpUMhZTvoMM" class="side-item sub"><span data-page-node-id="4YIHJBNXJwsQ2EkMcBtHMZ" class="dot"></span>隐患统计分析</div>
+    <div data-page-node-id="GObsGMbvJwF0zKZjHrsKq4" class="side-item"><span data-page-node-id="PgENaDWZ4DA93fEbAE8Dp6" class="dot"></span>培训任务资源<span data-page-node-id="hh37LrwzbESm8lri7C021a" class="arrow">›</span></div>
+    <div data-page-node-id="4h997mZK2AGHqNImFIDLp3" class="side-item"><span data-page-node-id="1q4ODzmaoj0qfOdkN1yS0P" class="dot"></span>承包商HSE管理<span data-page-node-id="IdBBCowTK4kxxPIGS8BqBL" class="arrow">›</span></div>
+    <div data-page-node-id="Vd74tOtlolVfE4XVV4sK06" class="side-item"><span data-page-node-id="tqwC8rZibvSKy7wtN2qTtJ" class="dot"></span>数据上报情况<span data-page-node-id="t9mMoEN7ZUeoztslIP3xnm" class="arrow">›</span></div>
+  </div>
+
+  <!-- 主区域 -->
+  <div data-page-node-id="9nVHPZJpth8RFy88hoh29K" class="main">
+    <div data-page-node-id="IK1ey5vdWgECECBUlptAKL" class="page-tabs">
+      <div data-page-node-id="gVqhEJZaoxKxtiYmWwfRAJ" class="ptab">工作台</div>
+      <div data-page-node-id="PYtcMqqwHTDbP1qComQSgb" class="ptab active">隐患督办<span data-page-node-id="gIMOaFIbnFeSMQNIIAoeAQ" class="close">✕</span></div>
+    </div>
+    <div data-page-node-id="e8j0IZJi5k8uxwIVhkjZFR" class="content">
+      <div data-page-node-id="HakWTbOttdRwb53LKj8W4s" id="listView">
+      <!-- 筛选区 -->
+      <div data-page-node-id="bipzfChQPJbVH3G3GVhojv" class="filter-bar">
+        <div data-page-node-id="QTqwRAnzcj78HGFPqNnacl" class="f-item">
+          <label data-page-node-id="76mNDJnReZBYGHZGcGKMDM">所属单位：</label>
+          <div data-page-node-id="uZGa0yZlnRMsrxq1RTPO3O" class="f-select">请选择所属单位 <span data-page-node-id="EYYR3S7xZ2E1GhVLWU94vs" class="caret">▾</span></div>
+        </div>
+        <div data-page-node-id="qdmTkfSKWbfW69l6ZPIQG0" class="f-item">
+          <label data-page-node-id="2UvXHR7nBMRTE9r1DPHgJB">隐患名称：</label>
+          <div data-page-node-id="9jHwVBWfuVfDpO0iF8E7QM" class="f-input wide">请输入隐患名称或描述</div>
+        </div>
+        <div data-page-node-id="rhm4c3QOjvPYjEAGb8VWvu" class="f-item">
+          <label data-page-node-id="xEQMFR49LoDrqBOsYy2ZBA">隐患等级：</label>
+          <div data-page-node-id="Dh39YouIuyD44qxBudsZQW" class="f-select">请选择 <span data-page-node-id="xRBsIdIpOLSTbqGW1ny0UC" class="caret">▾</span></div>
+        </div>
+        <div data-page-node-id="bwlrQ9AIfaY63W63jAgAfQ" class="f-more">更多筛选 ⌄</div>
+        <div data-page-node-id="2K2dSQNeLZteQXDxTIM5Gd" class="filter-check"><span data-page-node-id="nRMWY4lA96aRmvDbGwsk94" class="box"></span>待我处理</div>
+        <div data-page-node-id="cZHY0tMefDLp4EWEY4ibaW" class="filter-actions">
+          <button data-page-node-id="Z3CqwmBShBWqqVOnW5cse3" class="btn btn-primary">查询</button>
+          <button data-page-node-id="wMNdXfb2TXLzBBknkVXxEL" class="btn btn-secondary">重置</button>
+        </div>
+      </div>
+
+      <!-- 表格 -->
+      <div data-page-node-id="6RmKJUwuEO2jdjmEfuXSdn" class="table-wrap">
+        <div data-page-node-id="vszNXxrtAaAEkak5HKfqmM" class="table-toolbar">
+          <label data-page-node-id="FK9cbipoyeHGJElPtSBeAi" class="anno-switch"><input data-page-node-id="KlIjE1ey5hSQXCBGYoYr9m" type="checkbox" id="annoToggle" checked=""> 显示功能点标注</label>
+          <button data-page-node-id="DxOGisVGHRX4vHizyoCy0v" class="btn btn-secondary" id="annoPanelBtn">功能点一览</button>
+          <button data-page-node-id="vYRFPFpDm5qHKyRpFULxou" class="btn btn-primary" id="btnOpenConfig"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" style="vertical-align:-1px;margin-right:4px;"><path d="M9.4 1.3 6.6 1.3 6.2 3.1c-.5.2-.9.4-1.3.7L3.1 3.2 1.7 5.7l1.4 1.3c-.1.5-.1 1 0 1.5L1.7 9.8l1.4 2.5 1.8-.6c.4.3.8.5 1.3.7l.4 1.8 2.8 0 .4-1.8c.5-.2.9-.4 1.3-.7l1.8.6 1.4-2.5-1.4-1.3c.1-.5.1-1 0-1.5l1.4-1.3-1.4-2.5-1.8.6c-.4-.3-.8-.5-1.3-.7L9.4 1.3Z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/><circle cx="8" cy="8" r="2.2" stroke="currentColor" stroke-width="1.2"/></svg>验收节点配置 <span data-page-node-id="2FyRx3dRYonlUv5AhhHGlp" class="anno on-primary" data-f="F1">F1</span></button>
+        </div>
+        <table data-page-node-id="JkD3V1Pusdc0kl0HQTyHPA" class="list">
+          <thead data-page-node-id="EsYqGBtjF3ytzpFXuoHInk">
+            <tr data-page-node-id="TbrsVAiAXBEbGbsl65BEF7">
+              <th data-page-node-id="Qv32TWaCUBvRraX5TQ7wOj" style="width:60px">序号</th>
+              <th data-page-node-id="yJ5XfgdiAfX1qyGfI5MuuF">隐患名称</th>
+              <th data-page-node-id="wApEMqriP8W9FHf30my3eA">二级单位</th>
+              <th data-page-node-id="CMqVTb0vQgnPtBGhVaLxuL">所属单位</th>
+              <th data-page-node-id="GZcIGlg5FJtQ2iU8HOBBlF">排查级别</th>
+              <th data-page-node-id="PCvX7FU8ZSLVQDjIaFFYQN">排查类型(一)</th>
+              <th data-page-node-id="8JfKj8Z9e78TviHZ3ghp1G">排查类型(二)</th>
+              <th data-page-node-id="NW4AitVto3CuorGrrZ1ufp">管理级别</th>
+              <th data-page-node-id="stColHead" style="width:100px">隐患状态</th>
+              <th data-page-node-id="lLzb4D4WTMR51AxJFmi6IA" style="width:150px">操作 <span data-page-node-id="AQy1QAwcpHdnTsc0d4DN7j" class="anno" data-f="F1">F1</span><span data-page-node-id="unu3RZaWqAXNg5OVms6xQa" class="anno" data-f="F9" style="margin-left:4px">F9</span></th>
+            </tr>
+          </thead>
+          <tbody data-page-node-id="6vIrRLRxvYjv8lcdUBMmva" id="listBody"></tbody>
+        </table>
+        <div data-page-node-id="sWjEgbteAiPAF1UoIrDvou" class="table-footer">
+          <span data-page-node-id="wJsy70VhAI1PxJtOEc3ZFi">共 <b data-page-node-id="uSZwAzth758a4xVuzAkbQx" id="recTotal">7</b> 条记录</span>
+          <div data-page-node-id="3xB8Ced99lv7wZ9fk1SmSz" class="pager">
+            <div data-page-node-id="HhKwcGhkOnMIJPmhHyKR0C" class="pg">‹</div><div data-page-node-id="6biV7rcZUvbe1oNyBXM9IJ" class="pg active">1</div><div data-page-node-id="wXLbmRquVbsaLYQTHnntnH" class="pg">›</div>
+          </div>
+          <select data-page-node-id="MbtkvsRupB0kjl34lG9n8m" class="pg-size"><option data-page-node-id="d9wymwvrYlqQJaEslmlcOO">10条/页</option><option data-page-node-id="XuQE0oPllGtpcBDSnFKMVQ">20条/页</option></select>
+          <span data-page-node-id="GLFzUj5myCEkSFU2p3oaGn">前往 <input data-page-node-id="n5gAeewE6J4pWESAd5fvVs" value="1" style="width:36px;height:28px;border:1px solid #E5E6EB;border-radius:4px;text-align:center"> 页</span>
+        </div>
+      </div>
+      </div><!-- /listView -->
+
+      <!-- ========== 隐患详情页（列表「详情」进入，按系统截图还原） ========== -->
+      <div data-page-node-id="RwoOEGBPtMMqbsflswvKbI" id="detailView" class="dv" style="display:none">
+        <div data-page-node-id="eeCh1Qt3AFepSkHAhjtvuC" class="dv-head">
+          <span data-page-node-id="Mtpf5GrcnyRqBUX5nrHqPM" class="dv-title">详情</span><span data-page-node-id="hT4beiE3kmdhojFbKgAhS5" class="dv-ico" title="视图操作">▤</span>
+        </div>
+        <div data-page-node-id="ZA9NPEj2lqpO1o4j5Zarrt" class="dv-steps" id="dvSteps"></div>
+        <div data-page-node-id="oIVZggslva4rv1kBBDSx56" class="dv-card">
+          <div data-page-node-id="KqEDJ5m8kDxKMM1fM8VG83" class="dv-card-title">隐患基础信息</div>
+          <div data-page-node-id="IjHaPsSuxYsHxfN6gNso4O" class="dv-grid" id="dvGrid"></div>
+        </div>
+        <div data-page-node-id="aaQKFmudH2PLC6PWO90Peg" class="dv-foot"><button data-page-node-id="cMPDvFb9CHavyHpY3QVmHT" class="btn btn-secondary" id="dvBack">返回</button></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ========== 验收节点配置弹窗 ========== -->
+<div data-page-node-id="wRg7J84HQWH3RkPFQYiMJB" class="modal-mask" id="configMask">
+  <div data-page-node-id="sAz6AGTu2ewCP4hBcArmcf" class="modal">
+    <div data-page-node-id="cTI7NRy6Hhs92LLi6Gty3m" class="modal-head">
+      <div data-page-node-id="R7naFebN1bZRIhzyidtUAz" class="modal-title">验收节点配置</div>
+      <button data-page-node-id="09yGq9kkk1C1ZX8yh9nWVY" class="modal-close" id="btnCloseConfig" title="关闭">✕</button>
+    </div>
+    <div data-page-node-id="nCdeEc8KBJoxMiJvjGRsm8" class="modal-body">
+      <div data-page-node-id="MZ8SqSlzHefiAUyc5j5eKz" class="mfield">
+        <label data-page-node-id="u3xEsbhzVBsUCBCZhSgsUz">流程所属单位：</label>
+        <div data-page-node-id="hYVQckxZlYu3ZeCHlpFD1X" class="mctl"><div data-page-node-id="lIK51RvidmIDFj5BBqVl5O" class="org-input">中国昊华</div><span data-page-node-id="lBoHLr8iPB1qhyHiotjfXv" class="anno" data-f="F8">F8</span></div>
+      </div>
+
+      <!-- 隐患等级 Tab -->
+      <div data-page-node-id="b1DbCTn1B99HkxoSAzmDsC" class="level-tabs" id="levelTabs"></div>
+      <div data-page-node-id="ArgzYmGNG9jUTbl514l4kc" class="level-tip"><span data-page-node-id="9qWZHKvdYH1SbSCWu082Oo" class="anno" data-f="F7">F7</span> <span data-page-node-id="tzsZchgucCWP5ID8nyi9OS" class="tip-text" id="tipText">重大事故隐患与一般A级隐患的验收审批流程相互独立；节点配置即时生效，按从上到下的顺序依次审批。</span></div>
+      <div data-page-node-id="ODGnMCGseBWGRjEPJ8qcw7" class="update-info" id="updateInfo"></div>
+
+      <!-- 节点卡片：内联编辑，即时生效 -->
+      <div data-page-node-id="YnsyWAgxhDcsJywlUrRbpV" class="nodes-area" id="nodesArea"></div>
+      <button data-page-node-id="KbR4oEOUBsSxsTKQkE9j9H" class="btn btn-add-node" id="btnAddNode">＋ 添加审批节点 <span data-page-node-id="ZvG4FC5moXaAd8mQOFTBYH" class="anno" data-f="F4">F4</span></button>
+      <div data-page-node-id="T01P3J3pupYrvNQgZeEg4t" class="node-err" id="nodeErr"></div>
+    </div>
+    <div data-page-node-id="tKrbNA4qa9xCx9JGkSNDYz" class="modal-foot">
+      <span data-page-node-id="Xx8IddbIDAeBOea2UZfIh5" class="anno anno-foot" data-f="F6">F6</span>
+      <button data-page-node-id="x4ZAPvkaAHk02bDBjxV0No" class="btn btn-primary" id="btnConfirm">确认</button>
+      <button data-page-node-id="gEECb10pQGcp1ZciZVnKyd" class="btn btn-secondary" id="btnCancel">取消</button>
+    </div>
+  </div>
+</div>
+
+<!-- ========== 撤回验收申请：二次确认 ========== -->
+<div data-page-node-id="dOoNcRSdDt4FXTRMSPyDmO" class="modal-mask" id="withdrawMask">
+  <div data-page-node-id="9cS144hbgNqtMUrx8dIDqV" class="modal wd-modal">
+    <div data-page-node-id="ih0w3rnSmOXWtUw4mif0rM" class="modal-head">
+      <div data-page-node-id="dURevKvck9kXTCYDOnAqpZ" class="modal-title">撤回验收申请</div>
+      <button data-page-node-id="ZJa3A9x3xyIbGriRF44PT2" class="modal-close" id="wdClose" title="关闭">✕</button>
+    </div>
+    <div data-page-node-id="3a3m7BE6nlUM6hdr8PHHZz" class="modal-body">
+      <div data-page-node-id="N80GgAkJRGUaT1dDQec2lY" class="wd-info" id="wdInfo"></div>
+      <div data-page-node-id="Ztzeu6KNTUJ6Un4A70u4r0" class="wd-note">撤回后隐患状态仍为「已整改」，已生成的审批任务作废。本次操作将记录更新人与更新时间。</div>
+    </div>
+    <div data-page-node-id="VAHlcFekkKZAOIKMh47Yj2" class="modal-foot">
+      <button data-page-node-id="VNUcGhjor5YBzmCTeohFks" class="btn btn-primary" id="wdConfirm">确认撤回</button>
+      <button data-page-node-id="5zLbYdiHQtB7u4l0PqY0Sc" class="btn btn-secondary" id="wdCancel">取消</button>
+    </div>
+  </div>
+</div>
+<div data-page-node-id="WXdgAC6U2HQ4wfOq4QJxRO" class="toast" id="toast"></div>
+
+<!-- ========== 功能点标注：悬浮说明卡 + 一览面板 ========== -->
+<div data-page-node-id="cwjXVPDYkfNJrCBYcroDX7" class="anno-tip" id="annoTip"></div>
+<div data-page-node-id="mmd9nYbMk7W5gcpOLiufD7" class="anno-panel" id="annoPanel">
+  <div data-page-node-id="tBwapmeQq8esAo1siZugMZ" class="ap-head">
+    <h3 data-page-node-id="ROqZ43Uj27n7AJ0AHn5wgR">需求文档功能点对照</h3>
+    <button data-page-node-id="izwOX7Wx6GvghS1or3A2s6" class="ap-close" id="annoPanelClose" title="关闭">✕</button>
+  </div>
+  <div data-page-node-id="CwCkdZJcFy8mqcZHUPgORO" class="ap-sub" id="apSub">《隐患验收节点分级配置需求文档》F8-V1.0 · 点击条目可定位到界面位置</div>
+  <div data-page-node-id="eHBs1CktRl2AdguJXWTk1X" class="ap-tools">
+    <label data-page-node-id="dEDP6AVA3Unv1jsqrp06DG" class="anno-switch" id="apEditSwitch"><input data-page-node-id="t5WGPvsmBl3HEChbF5KXT3" type="checkbox" id="apEditToggle"> 编辑文案</label>
+    <button data-page-node-id="vfkL4MSkfL4tRu4Qjx60KG" class="mini-btn" id="apCopyBtn">导出对照表</button>
+    <button data-page-node-id="k3cQJMM1LapvEciYdhBpeJ" class="mini-btn" id="apDownloadBtn" title="把当前文案下载成本地文件，交给产品写入源文件后永久生效">下载定稿文案</button>
+    <button data-page-node-id="Kowp43rpvEfh5cm7dMmV3x" class="mini-btn" id="apResetBtn">恢复默认</button>
+  </div>
+  <div data-page-node-id="D1Z4B7c9Nl2v7LhFJWWEKb" class="ap-list" id="apList"></div>
+  <div data-page-node-id="YU4YFL6VgLCJQAGiC8y9X5" class="ap-foot">标注为评审辅助信息，可用列表页左上角开关整体隐藏；编辑后的文案保存在本机浏览器。</div>
+</div>
+<div data-page-node-id="wb7racgizD0z4J4BrIHMuX" class="ap-copy-box" id="apCopyBox">
+  <h4 data-page-node-id="T8BKH10Cp3N4zb57Pp4kDR">功能点标注对照表（可直接粘贴到 PRD）</h4>
+  <p data-page-node-id="0CH0zxS2WeiXvHnEA9O8ha">已全选，按 ⌘C / Ctrl+C 复制；若评审后定稿，请同步更新 PRD 的 HTML 源文件再重转 Word。</p>
+  <textarea data-page-node-id="MPqJHsjR788OgSCRJR5GGS" id="apCopyText" readonly=""></textarea>
+  <div data-page-node-id="nIvNSVamqZkRU93S3BTFEy" class="cb-foot"><button data-page-node-id="bKDHVO9yTD7u234R7GSZhZ" class="mini-btn" id="apCopyClose">关闭</button></div>
+</div>
+
+<script data-page-node-id="jh6HCI2SJ2R7N50VpZhhi8" data-pnid-children="kofQzGJPsIcfjIGrO67APB">
+/* ================= 数据 ================= */
+const PERSON_POOL = [
+  { name: '张晓艺', role: '安全总监' },
+  { name: '徐垚',   role: 'HSE部经理' },
+  { name: '熊伟',   role: '安全员' },
+  { name: '常辰峰', role: 'HSE专员' },
+  { name: '刘敏',   role: '车间主任' },
+  { name: '胡伟峰', role: '分管领导' },
+];
+
+/* 每个隐患等级独立维护一套流程（节点配置即时生效） */
+let flowData = {
+  major: {
+    label: '重大事故隐患',
+    updatedBy: '胡伟峰',
+    updatedAt: '2026-11-09 17:24:36',
+    nodes: [
+      { name: '节点1', mode: '或签', persons: ['张晓艺', '徐垚', '熊伟'] },
+    ],
+  },
+  generalA: {
+    label: '一般A级隐患',
+    updatedBy: '常辰峰',
+    updatedAt: '2026-11-08 10:12:05',
+    nodes: [
+      { name: '节点1', mode: '或签', persons: ['常辰峰'] },
+    ],
+  },
+};
+
+let activeTab = 'major';
+let savedSnapshot = null;  // 打开弹窗时的快照，取消时还原
+
+/* ================= 列表 ================= */
+const listRows = [
+  { desc: '603号燃油锅炉房焚烧炉膛未进行上锁管理，岗位人员操作频次高，建议通过技术改造实现上锁挂牌', org2: '中国昊华', org: '海南航天',           level1: '二级公司检查',     type1: '综合性排查',          type2: '督查-其他督查',    mgr: '企业及以下级' },
+  { desc: '液氨厂房SE5140测速仪、液氨槽车区50防爆煤墙防爆控制箱（501-2）防爆失效',                  org2: '中国昊华', org: '海南航天',           level1: '二级公司检查',     type1: '综合性排查',          type2: '督查-其他督查',    mgr: '企业及以下级' },
+  { desc: '富晒厂区：10月28日发现安全承诺日期还是10月26日的，未及时更新。',                          org2: '中国昊华', org: '中昊晨光（富顺厂区）', level1: '三级及以下公司检查', type1: '专业性排查',          type2: '督查-安全健康督查', mgr: '企业及以下级' },
+  { desc: '“镇镇上拌机电缆铺设”1名高处作业人员未在接受交底人处签字',                                 org2: '中国昊华', org: '昊华气体',           level1: '企业及以下自查',   type1: '专业性排查',          type2: '其他检查',        mgr: '企业及以下级' },
+  { desc: '生活水总管出口压力表坏',                                                               org2: '中国昊华', org: '陕西新材料',         level1: '企业及以下自查',   type1: '日常排查-隐患随手拍',   type2: '其他检查',        mgr: '企业及以下级' },
+  { desc: 'A、B料混放',                                                                          org2: '中国昊华', org: '黎明院',             level1: '企业及以下自查',   type1: '日常排查-企业内部自查检查', type2: '督查-安全健康督查', mgr: '企业及以下级' },
+  { desc: '包装樟林区煤门',                                                                       org2: '中国昊华', org: '锦西院',             level1: '企业及以下自查',   type1: '日常排查-隐患随手拍',   type2: '其他检查',        mgr: '企业及以下级' },
+];
+
+/* 隐患状态（列表展示，仅三种取值） */
+const STATUS_META = {
+  '整改中': { cls: 'st-orange', hint: '整改未完成，尚未提交验收申请' },
+  '已整改': { cls: 'st-blue',   hint: '整改已完成，可提交或已在验收审批中' },
+  '已验收': { cls: 'st-green',  hint: '验收审批已全部通过，流程结束' },
+};
+/* 验收审批进度（不单独成列，仅用于判定撤回）：未提交 / 待审批 / 审批中 / 已通过
+   withdrawn 标识验收申请已撤回、等待重新提交；node 当前待审节点；total 流程节点数 */
+const rowStates = [
+  { level: '重大事故隐患', status: '已整改', approval: '待审批', node: 1, total: 2, actor: '胡伟峰', at: '2026-11-13 09:12', withdrawn: false },
+  { level: '一般A级隐患', status: '已整改', approval: '待审批', node: 1, total: 1, actor: '常辰峰', at: '2026-11-13 10:05', withdrawn: false },
+  { level: '重大事故隐患', status: '已整改', approval: '审批中', node: 2, total: 2, actor: '张晓艺', at: '2026-11-12 16:40', withdrawn: false },
+  { level: '一般A级隐患', status: '已验收', approval: '已通过', node: 1, total: 1, actor: '常辰峰', at: '2026-11-11 14:22', withdrawn: false },
+  { level: '一般A级隐患', status: '整改中', approval: '未提交', node: 0, total: 1, actor: '刘敏',   at: '2026-11-13 08:30', withdrawn: false },
+  { level: '重大事故隐患', status: '已整改', approval: '待审批', node: 1, total: 2, actor: '徐垚',   at: '2026-11-13 11:48', withdrawn: false },
+  { level: '一般A级隐患', status: '已整改', approval: '未提交', node: 0, total: 1, actor: '胡伟峰', at: '2026-11-12 17:06', withdrawn: true  },
+];
+listRows.forEach((r, i) => Object.assign(r, rowStates[i]));
+
+/* 可撤回规则：已提交验收申请，且当前待审节点尚未产生审批动作 */
+function canWithdraw(r) {
+  return r.status === '已整改' && (r.approval === '待审批' || r.approval === '审批中');
+}
+/* 按钮悬浮说明：可撤回写明进度，不可撤回写明原因 */
+function withdrawHint(r) {
+  if (canWithdraw(r)) return `第 ${r.node} 级待审批，尚无审批人操作，可撤回`;
+  if (r.withdrawn) return '验收申请已撤回，不可重复撤回';
+  if (r.status === '整改中') return '整改未完成，尚未提交验收申请，不可撤回';
+  if (r.status === '已验收') return '验收审批已完成，不可撤回';
+  return '当前无在途验收申请，不可撤回';
+}
+/* 状态悬浮说明：补充验收审批进度，状态列本身仍只有三种取值 */
+function approvalNote(r) {
+  if (r.withdrawn) return '验收申请已撤回，待重新提交';
+  if (r.approval === '待审批' || r.approval === '审批中') return `验收审批中，第 ${r.node} 级待审批`;
+  if (r.approval === '已通过') return '验收审批已全部通过';
+  return '尚未提交验收申请';
+}
+
+function renderList() {
+  document.getElementById('listBody').innerHTML = listRows.map((r, i) => {
+    const m = STATUS_META[r.status];
+    const action = canWithdraw(r)
+      ? `<span class="link" data-act="withdraw" data-i="${i}" title="${withdrawHint(r)}">撤回</span>`
+      : `<span class="link disabled" title="${withdrawHint(r)}">撤回</span>`;
+    return `
+    <tr>
+      <td>${i + 1}</td>
+      <td class="ell" style="max-width:280px;" title="${r.desc}">${r.desc}</td>
+      <td>${r.org2}</td>
+      <td class="ell" style="max-width:130px;" title="${r.org}">${r.org}</td>
+      <td>${r.level1}</td>
+      <td>${r.type1}</td>
+      <td>${r.type2}</td>
+      <td>${r.mgr}</td>
+      <td><span class="st ${m.cls}" title="${m.hint}｜${approvalNote(r)}｜最近操作：${r.actor} ${r.at}">${r.status}</span></td>
+      <td style="white-space:nowrap;"><span class="link" data-act="detail" data-i="${i}">详情</span>${action}</td>
+    </tr>`;
+  }).join('');
+  document.getElementById('recTotal').textContent = listRows.length;
+  syncAllPriorities();
+}
+
+/* ================= 撤回验收申请 ================= */
+const wdMask = document.getElementById('withdrawMask');
+let wdIndex = -1;
+let toastTimer = null;
+
+function nowStr() {
+  const d = new Date(), p = n => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
+}
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 3200);
+}
+function openWithdraw(i) {
+  const r = listRows[i];
+  if (!canWithdraw(r)) return;
+  wdIndex = i;
+  document.getElementById('wdInfo').innerHTML = `
+    <div>隐患名称：<b>${escapeHtml(r.desc)}</b></div>
+    <div>隐患等级：<b>${r.level}</b>　隐患状态：<b>${r.status}</b></div>
+    <div>最近操作：<b>${r.actor}</b>　${r.at}</div>`;
+  wdMask.classList.add('show');
+}
+function closeWithdraw() {
+  wdMask.classList.remove('show');
+  wdIndex = -1;
+}
+function doWithdraw() {
+  if (wdIndex < 0) return;
+  const r = listRows[wdIndex];
+  if (!canWithdraw(r)) { closeWithdraw(); return; }
+  r.approval = '未提交';
+  r.withdrawn = true;
+  r.node = 0;
+  r.actor = '胡伟峰';
+  r.at = nowStr();
+  closeWithdraw();
+  renderList();
+  showToast('已撤回验收申请，隐患状态仍为「已整改」，已生成的审批任务作废');
+}
+document.getElementById('listBody').addEventListener('click', e => {
+  const el = e.target.closest('[data-act]');
+  if (!el) return;
+  const act = el.dataset.act, i = Number(el.dataset.i);
+  if (act === 'withdraw') openWithdraw(i);
+  else if (act === 'detail') openDetail(i);
+});
+document.getElementById('wdConfirm').onclick = doWithdraw;
+document.getElementById('wdCancel').onclick = closeWithdraw;
+document.getElementById('wdClose').onclick = closeWithdraw;
+wdMask.onclick = e => { if (e.target === wdMask) closeWithdraw(); };
+
+/* ================= 弹窗 & Tab ================= */
+const mask = document.getElementById('configMask');
+
+function openModal() {
+  savedSnapshot = JSON.stringify(flowData);
+  renderTabs();
+  renderNodes();
+  mask.classList.add('show');
+}
+function closeModal(save) {
+  if (!save) flowData = JSON.parse(savedSnapshot);
+  mask.classList.remove('show');
+  applyUiText();   /* 取消还原流程数据后，恢复自定义界面文案 */
+  renderList();
+}
+
+function renderTabs() {
+  document.getElementById('levelTabs').innerHTML = Object.keys(flowData).map(k => `
+    <div class="level-tab ${k === activeTab ? 'active' : ''}" data-key="${k}">
+      ${flowData[k].label}流程（${flowData[k].nodes.length}节点）
+    </div>`).join('') + '<span class="anno anno-tab" data-f="F2">F2</span>';
+  document.querySelectorAll('.level-tab').forEach(t => {
+    t.onclick = () => {
+      if (t.dataset.key === activeTab) return;
+      activeTab = t.dataset.key;
+      renderTabs();
+      renderNodes();
+    };
+  });
+  renderUpdateInfo();
+  syncAllPriorities();
+}
+
+/* 更新人 / 更新时间 */
+function renderUpdateInfo() {
+  const f = flowData[activeTab];
+  document.getElementById('updateInfo').innerHTML =
+    `更新人：<b>${f.updatedBy || '—'}</b>｜更新时间：<b>${f.updatedAt || '—'}</b><span class="anno" data-f="F5">F5</span>`;
+}
+function nowStr() {
+  const d = new Date();
+  const p = n => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
+}
+
+/* ================= 节点卡片（内联编辑，即时生效） ================= */
+const nodesArea = document.getElementById('nodesArea');
+const nodeErrEl = document.getElementById('nodeErr');
+
+function showErr(msg) {
+  nodeErrEl.textContent = msg;
+  nodeErrEl.classList.add('show');
+  clearTimeout(showErr._t);
+  showErr._t = setTimeout(() => nodeErrEl.classList.remove('show'), 3000);
+}
+
+function renderNodes() {
+  const nodes = flowData[activeTab].nodes;
+  if (!nodes.length) {
+    nodesArea.innerHTML = '<div style="padding:22px 0;text-align:center;color:#86909C;font-size:13px;background:#F7F8FA;border-radius:6px;">暂无审批节点，点击下方按钮添加</div>';
+    return;
+  }
+  nodesArea.innerHTML = nodes.map((n, i) => `
+    <div class="node-card" data-i="${i}">
+      <div class="node-card-head">
+        <span class="node-badge">第 ${i + 1} 级</span>
+        ${i === 0 ? '<span class="anno" data-f="F3">F3</span>' : ''}
+        <div class="ops">
+          <button class="op-btn ${i === 0 ? 'disabled' : ''}" data-act="up" title="上移">↑</button>
+          <button class="op-btn ${i === nodes.length - 1 ? 'disabled' : ''}" data-act="down" title="下移">↓</button>
+          <button class="op-btn del" data-act="del" title="删除"><svg width="13" height="13" viewBox="0 0 16 16" fill="none"><path d="M2.5 4h11M6.5 4V2.5h3V4M4 4l.7 9.5h6.6L12 4M6.6 6.5v4.5M9.4 6.5v4.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        </div>
+      </div>
+      <div class="node-row">
+        <div class="nf">
+          <span class="label"><i>*</i>节点名称：</span>
+          <input class="ninput" maxlength="50" value="${escapeHtml(n.name)}" data-act="name">
+          <span class="char-count">${n.name.length}/50</span>
+        </div>
+        <div class="nf">
+          <span class="label"><i>*</i>审批方式：</span>
+          <div class="radio-group">
+            <div class="radio-item ${n.mode === '或签' ? 'on' : ''}" data-act="mode" data-mode="或签"><span class="r"></span>或签</div>
+            <div class="radio-item ${n.mode === '会签' ? 'on' : ''}" data-act="mode" data-mode="会签"><span class="r"></span>会签</div>
+          </div>
+        </div>
+      </div>
+      <div class="node-row">
+        <div class="nf" style="flex:1;">
+          <span class="label"><i>*</i>审批人：</span>
+          <div class="person-select">
+            <div class="person-box">${n.persons.length
+              ? n.persons.map((p, pi) => `<span class="p-tag">${p}<span class="x" data-act="rmperson" data-pi="${pi}">✕</span></span>`).join('')
+              : '<span class="ph">请选择审批人</span>'}</div>
+            <div class="person-dd">${PERSON_POOL.map(p => {
+              const on = n.persons.includes(p.name);
+              return `<div class="pd-item ${on ? 'on' : ''}" data-act="person" data-name="${p.name}">
+                <span class="cb"></span>${p.name}<span class="role">${p.role}</span>
+              </div>`;
+            }).join('')}</div>
+          </div>
+        </div>
+      </div>
+    </div>`).join('');
+
+  bindNodeEvents();
+  syncAllPriorities();
+}
+
+function bindNodeEvents() {
+  const nodes = flowData[activeTab].nodes;
+
+  /* 排序 / 删除：操作即生效 */
+  nodesArea.querySelectorAll('.op-btn:not(.disabled)').forEach(btn => {
+    btn.onclick = () => {
+      const card = btn.closest('.node-card');
+      const i = +card.dataset.i;
+      const act = btn.dataset.act;
+      if (act === 'del') {
+        if (nodes.length <= 1) {
+          card.classList.add('invalid');
+          return showErr('至少保留一个审批节点，无法删除');
+        }
+        if (!confirm('确定删除该审批节点吗？删除后即时生效。')) return;
+        nodes.splice(i, 1);
+      } else if (act === 'up') {
+        [nodes[i - 1], nodes[i]] = [nodes[i], nodes[i - 1]];
+      } else if (act === 'down') {
+        [nodes[i + 1], nodes[i]] = [nodes[i], nodes[i + 1]];
+      }
+      renderNodes(); renderTabs();
+    };
+  });
+
+  nodesArea.querySelectorAll('.node-card').forEach(card => {
+    const i = +card.dataset.i;
+    const node = nodes[i];
+
+    /* 节点名称：输入即生效 */
+    const nameInput = card.querySelector('input[data-act="name"]');
+    const countEl = card.querySelector('.char-count');
+    nameInput.oninput = () => {
+      node.name = nameInput.value;
+      countEl.textContent = nameInput.value.length + '/50';
+      card.classList.remove('invalid');
+      renderList();
+    };
+
+    /* 审批方式：点击即生效 */
+    card.querySelectorAll('.radio-item[data-act="mode"]').forEach(r => {
+      r.onclick = () => {
+        node.mode = r.dataset.mode;
+        card.querySelectorAll('.radio-item').forEach(x => x.classList.toggle('on', x === r));
+        renderList();
+      };
+    });
+
+    /* 审批人下拉 */
+    const box = card.querySelector('.person-box');
+    const dd = card.querySelector('.person-dd');
+    box.onclick = e => {
+      e.stopPropagation();
+      closeAllDd(card);
+      dd.classList.toggle('show');
+      box.classList.toggle('open', dd.classList.contains('show'));
+    };
+    dd.querySelectorAll('.pd-item').forEach(item => {
+      item.onclick = () => {
+        const name = item.dataset.name;
+        const idx = node.persons.indexOf(name);
+        idx >= 0 ? node.persons.splice(idx, 1) : node.persons.push(name);
+        renderNodes(); renderList();
+      };
+    });
+    card.querySelectorAll('.p-tag .x').forEach(x => {
+      x.onclick = e => {
+        e.stopPropagation();
+        node.persons.splice(+x.dataset.pi, 1);
+        renderNodes(); renderList();
+      };
+    });
+  });
+}
+
+function closeAllDd(exceptCard) {
+  document.querySelectorAll('.person-dd.show').forEach(d => {
+    if (!exceptCard || !exceptCard.closest('.node-card') || !exceptCard.closest('.node-card').contains(d)) {
+      d.classList.remove('show');
+      const pb = d.parentElement.querySelector('.person-box');
+      if (pb) pb.classList.remove('open');
+    }
+  });
+}
+document.addEventListener('click', () => closeAllDd());
+
+/* 添加节点：一次只能增加一个，需先完善当前节点 */
+document.getElementById('btnAddNode').onclick = () => {
+  const nodes = flowData[activeTab].nodes;
+  const cards = nodesArea.querySelectorAll('.node-card');
+  /* 检查是否存在未配置完整的节点，有则不允许继续添加 */
+  for (let i = 0; i < nodes.length; i++) {
+    if (!nodes[i].name.trim() || !nodes[i].persons.length) {
+      cards[i].classList.add('invalid');
+      cards[i].scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return showErr(`请先完善第 ${i + 1} 级节点的信息${nodes[i].name.trim() ? '（还未选择审批人）' : '（节点名称不能为空）'}，一次只能添加一个节点`);
+    }
+  }
+  nodes.push({ name: '节点' + (nodes.length + 1), mode: '或签', persons: [] });
+  renderNodes(); renderTabs();
+  /* 滚动到新卡片并聚焦名称 */
+  const newCards = nodesArea.querySelectorAll('.node-card');
+  const last = newCards[newCards.length - 1];
+  if (last) {
+    last.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    const inp = last.querySelector('input[data-act="name"]');
+    inp.focus(); inp.select();
+  }
+};
+
+/* 确认：仅校验完整性（配置本身已即时生效） */
+document.getElementById('btnConfirm').onclick = () => {
+  const nodes = flowData[activeTab].nodes;
+  for (let i = 0; i < nodes.length; i++) {
+    const n = nodes[i];
+    if (!n.name.trim() || !n.persons.length) {
+      const cards = nodesArea.querySelectorAll('.node-card');
+      cards[i].classList.add('invalid');
+      cards[i].scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return showErr(`第 ${i + 1} 级节点${n.name.trim() ? '还未选择审批人' : '名称不能为空'}`);
+    }
+  }
+  /* 记录更新人与更新时间 */
+  flowData[activeTab].updatedBy = '胡伟峰';
+  flowData[activeTab].updatedAt = nowStr();
+  closeModal(true);
+};
+document.getElementById('btnCancel').onclick = () => closeModal(false);
+document.getElementById('btnCloseConfig').onclick = () => closeModal(false);
+mask.addEventListener('click', e => { if (e.target === mask) closeModal(false); });
+
+document.getElementById('btnOpenConfig').onclick = openModal;
+
+function escapeHtml(s) {
+  return s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+/* ================= 需求文档功能点标注 ================= */
+const FEATURES = {
+  F1: { t: '配置入口与列表页面约束', inModal: false,
+        d: '列表页右上角保留「验收节点配置」入口；列表信息项沿用现状，操作列仅展示「详情」，不展示编辑按钮。',
+        pos: '列表页 · 右上角按钮、操作列表头' },
+  F2: { t: '按隐患等级切换流程', inModal: true,
+        d: '以页签提供「重大事故隐患流程」「一般A级隐患流程」，左对齐展示并标注节点数；两套流程相互独立。',
+        pos: '弹窗 · 隐患等级页签' },
+  F3: { t: '节点内联配置与即时生效', inModal: true,
+        d: '节点以卡片承载，名称、或签／会签、审批人在卡片上直接修改即时生效；卡片顺序即审批顺序，支持上移、下移与删除。',
+        pos: '弹窗 · 节点卡片' },
+  F4: { t: '节点数量与完整性约束', inModal: true,
+        d: '一次只能增加一个节点（需先完善当前节点）；每套流程至少保留一个审批节点；名称或审批人缺失时不允许保存。',
+        pos: '弹窗 · 添加审批节点按钮、卡片删除操作' },
+  F5: { t: '更新人与更新时间', inModal: true,
+        d: '每套流程独立展示更新人与更新时间；确认保存时刷新为当前登录人与保存时刻，取消不改动。',
+        pos: '弹窗 · 更新人／更新时间行' },
+  F6: { t: '保存、校验与取消还原', inModal: true,
+        d: '确认时逐节点校验并红框定位；通过后保存生效；取消或关闭时还原到打开弹窗时的状态。',
+        pos: '弹窗 · 底部确认／取消按钮' },
+  F7: { t: '审批流转规则', inModal: true,
+        d: '或签为任一审批人通过即通过，会签为全部通过才通过；节点按卡片从上到下依次流转，全部通过后验收审批结束。',
+        pos: '弹窗 · 规则说明条' },
+  F8: { t: '流程生效范围', inModal: true,
+        d: '配置按流程所属单位＋隐患等级生效，所属单位本期只读；隐患发起验收时按等级读取对应流程生成审批任务。',
+        pos: '弹窗 · 流程所属单位' },
+  F9: { t: '验收申请撤回', inModal: false,
+        d: '列表操作列增加「撤回」：仅已提交且当前待审节点尚无审批动作的隐患可撤回；需二次确认，撤回后作废已生成审批任务，隐患状态保持「已整改」；本列表不提供重新提交入口；不满足条件的行按钮置灰并说明原因。',
+        pos: '列表页 · 操作列「撤回」' },
+};
+
+/* ---------- 文案集中配置：改一处，徽章／悬浮卡／一览面板同步生效 ---------- */
+const STORE_KEY = 'hazardAnnoText_v1';
+const EDIT_ENABLED = true;    /* 文案编辑总开关：重新开放以重建定稿，固化后改回 false */
+const DEFAULT_FEATURES = JSON.parse(JSON.stringify(FEATURES));
+const DEFAULT_UI = {
+  majorLabel: '重大事故隐患',
+  generalALabel: '一般A级隐患',
+  tip: '重大事故隐患与一般A级隐患的验收审批流程相互独立；节点配置即时生效，按从上到下的顺序依次审批。',
+};
+let uiText = Object.assign({}, DEFAULT_UI);
+let editMode = false;
+let hasLocalDraft = false;   /* 当前是否展示了浏览器本地的未固化文案 */
+
+const annoTip = document.getElementById('annoTip');
+const annoPanel = document.getElementById('annoPanel');
+const apList = document.getElementById('apList');
+
+function saveTextCfg() {
+  try { localStorage.setItem(STORE_KEY, JSON.stringify({ features: FEATURES, ui: uiText })); } catch (e) {}
+}
+function loadTextCfg() {
+  try {
+    const raw = localStorage.getItem(STORE_KEY);
+    if (!raw) return;
+    const o = JSON.parse(raw);
+    if (!o) return;
+    hasLocalDraft = true;
+    if (o.features) Object.keys(FEATURES).forEach(k => {
+      const s = o.features[k];
+      if (!s) return;
+      ['t', 'p', 'd', 'pos'].forEach(a => { if (typeof s[a] === 'string') FEATURES[k][a] = s[a]; });
+    });
+    if (o.ui) ['majorLabel', 'generalALabel', 'tip'].forEach(a => {
+      if (typeof o.ui[a] === 'string') uiText[a] = o.ui[a];
+    });
+  } catch (e) {}
+}
+/* 把界面文案写回页面（页签名称、规则说明条） */
+function applyUiText() {
+  flowData.major.label = uiText.majorLabel;
+  flowData.generalA.label = uiText.generalALabel;
+  const tipEl = document.getElementById('tipText');
+  if (tipEl) tipEl.textContent = uiText.tip;
+  renderTabs();
+}
+/* 优先级标注已按需求取消；保留空函数以兼容既有调用点 */
+function syncAllPriorities() {}
+
+/* ---------- 功能点一览面板 ---------- */
+function renderPanel() {
+  apList.innerHTML = Object.keys(FEATURES).map(k => {
+    const f = FEATURES[k];
+    const form = editMode ? `
+      <div class="ap-edit-form">
+        <label>功能点名称<input data-act="t" value="${escapeHtml(f.t)}"></label>
+        <div class="row2">
+          <div><label>界面位置<input data-act="pos" value="${escapeHtml(f.pos)}"></label></div>
+        </div>
+        <label>需求描述<textarea data-act="d">${escapeHtml(f.d)}</textarea></label>
+      </div>` : '';
+    return `<div class="ap-item ${editMode ? 'editing' : ''}" data-f="${k}">
+      <div class="ap-title"><span class="ap-no">${k}</span><span class="ap-name">${escapeHtml(f.t)}</span></div>
+      <div class="ap-desc">${escapeHtml(f.d)}</div>
+      <div class="ap-pos">${escapeHtml(f.pos)}</div>${form}
+    </div>`;
+  }).join('') + (editMode ? `
+    <div class="ap-ui-block">
+      <div class="ub-title">界面文案</div>
+      <div class="ub-hint">页签名称与规则说明条文字，改完立即在页面上生效</div>
+      <label>重大事故隐患页签名称<input data-ui="majorLabel" value="${escapeHtml(uiText.majorLabel)}"></label>
+      <label>一般A级隐患页签名称<input data-ui="generalALabel" value="${escapeHtml(uiText.generalALabel)}"></label>
+      <label>规则说明条文字<textarea data-ui="tip">${escapeHtml(uiText.tip)}</textarea></label>
+    </div>` : '');
+  bindPanelItems();
+}
+
+function bindPanelItems() {
+  document.querySelectorAll('.ap-item').forEach(item => {
+    item.onclick = e => {
+      if (editMode || e.target.closest('.ap-edit-form')) return;
+      const k = item.dataset.f;
+      if (FEATURES[k].inModal && !mask.classList.contains('show')) openModal();
+      if (!FEATURES[k].inModal && mask.classList.contains('show')) mask.classList.remove('show');
+      annoPanel.classList.remove('show');
+      setTimeout(() => {
+        const target = document.querySelector(`.anno[data-f="${k}"]`);
+        if (!target) return;
+        target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        target.classList.remove('flash');
+        void target.offsetWidth;
+        target.classList.add('flash');
+      }, 120);
+    };
+  });
+}
+
+/* 编辑：输入即时写入配置，不重建面板以免输入框失焦 */
+function handleTextEdit(e) {
+  if (!EDIT_ENABLED) return;
+  const el = e.target;
+  if (!el.dataset.act && !el.dataset.ui) return;
+  if (el.dataset.ui) {
+    uiText[el.dataset.ui] = el.value;
+    saveTextCfg();
+    applyUiText();
+    return;
+  }
+  const item = el.closest('.ap-item');
+  const k = item && item.dataset.f;
+  if (!k) return;
+  const act = el.dataset.act;
+  FEATURES[k][act] = el.value;
+  saveTextCfg();
+  const sel = { t: '.ap-name', d: '.ap-desc', pos: '.ap-pos' }[act];
+  const out = sel && item.querySelector(sel);
+  if (out) out.textContent = act === 'pos' ? el.value : el.value;
+}
+apList.addEventListener('input', handleTextEdit);
+apList.addEventListener('change', handleTextEdit);
+
+document.getElementById('annoPanelBtn').onclick = () => annoPanel.classList.add('show');
+document.getElementById('annoPanelClose').onclick = () => annoPanel.classList.remove('show');
+
+const AP_SUB_DEFAULT = '《隐患验收节点分级配置需求文档》F8-V1.0 · 点击条目可定位到界面位置';
+document.getElementById('apEditToggle').onchange = e => {
+  editMode = EDIT_ENABLED && e.target.checked;
+  document.getElementById('apSub').textContent = editMode
+    ? '编辑模式：改动即时生效但仅存本机；改完务必点「下载定稿文案」交产品固化，否则重开预览可能丢失。'
+    : AP_SUB_DEFAULT;
+  renderPanel();
+};
+
+/* 导出：可读对照表（粘贴用） + 定稿文件（交产品写入源文件） */
+function buildExportText() {
+  const lines = ['编号\t功能点名称\t需求描述\t界面位置'];
+  Object.keys(FEATURES).forEach(k => {
+    const f = FEATURES[k];
+    lines.push([k, f.t, f.d, f.pos].join('\t'));
+  });
+  lines.push('', '【界面文案】');
+  lines.push('页签一：' + uiText.majorLabel + '流程（N节点）');
+  lines.push('页签二：' + uiText.generalALabel + '流程（N节点）');
+  lines.push('规则说明条：' + uiText.tip);
+  return lines.join('\n');
+}
+document.getElementById('apCopyBtn').onclick = () => {
+  const ta = document.getElementById('apCopyText');
+  ta.value = buildExportText();
+  document.getElementById('apCopyBox').classList.add('show');
+  ta.focus(); ta.select();
+};
+document.getElementById('apCopyClose').onclick = () => document.getElementById('apCopyBox').classList.remove('show');
+
+/* 下载定稿文案：把浏览器里的文案变成本地文件，交产品固化后不再丢失 */
+document.getElementById('apDownloadBtn').onclick = () => {
+  const slim = {};
+  Object.keys(FEATURES).forEach(k => {
+    const f = FEATURES[k];
+    slim[k] = { t: f.t, d: f.d, pos: f.pos };
+  });
+  const payload = { features: slim, ui: Object.assign({}, uiText), readable: buildExportText() };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = '验收节点配置-标注定稿文案.json';
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+  document.querySelector('.ap-foot').textContent =
+    '定稿文案已下载到本地，请把文件交给产品写入源文件；固化前请勿清除浏览器数据。';
+};
+
+/* 恢复默认 */
+document.getElementById('apResetBtn').onclick = () => {
+  if (!EDIT_ENABLED) return;
+  if (!confirm('恢复为 PRD 原始文案？自定义内容将被清除。')) return;
+  try { localStorage.removeItem(STORE_KEY); } catch (e) {}
+  hasLocalDraft = false;
+  document.querySelector('.ap-foot').textContent =
+    '标注为评审辅助信息，可用列表页左上角开关整体隐藏；「下载定稿文案」可留存当前文案。';
+  Object.keys(DEFAULT_FEATURES).forEach(k => Object.assign(FEATURES[k], DEFAULT_FEATURES[k]));
+  Object.assign(uiText, DEFAULT_UI);
+  applyUiText();
+  syncAllPriorities();
+  renderPanel();
+};
+
+/* 悬浮说明卡 */
+document.addEventListener('mouseover', e => {
+  const a = e.target.closest('.anno');
+  if (!a || document.body.classList.contains('anno-off')) return;
+  const f = FEATURES[a.dataset.f];
+  if (!f) return;
+  annoTip.innerHTML = `<div class="t-head"><span class="t-no">${a.dataset.f}</span>${escapeHtml(f.t)}</div><div class="t-desc">${escapeHtml(f.d)}</div>`;
+  annoTip.classList.add('show');
+});
+document.addEventListener('mousemove', e => {
+  if (!annoTip.classList.contains('show')) return;
+  let x = e.clientX + 14, y = e.clientY + 16;
+  const w = annoTip.offsetWidth, h = annoTip.offsetHeight;
+  if (x + w > window.innerWidth - 8) x = e.clientX - w - 14;
+  if (y + h > window.innerHeight - 8) y = e.clientY - h - 14;
+  annoTip.style.left = x + 'px';
+  annoTip.style.top = y + 'px';
+});
+document.addEventListener('mouseout', e => {
+  if (e.target.closest('.anno')) annoTip.classList.remove('show');
+});
+
+/* 显示开关 */
+document.getElementById('annoToggle').onchange = e => {
+  document.body.classList.toggle('anno-off', !e.target.checked);
+  if (!e.target.checked) annoTip.classList.remove('show');
+};
+
+/* 编辑功能暂时关闭：隐藏编辑入口，但继续读取并展示已编辑的文案（不清空、不回退） */
+if (!EDIT_ENABLED) {
+  document.getElementById('apEditSwitch').style.display = 'none';
+  document.getElementById('apResetBtn').style.display = 'none';
+  document.getElementById('apSub').textContent =
+    '以当前展示的标注文案为准 · 编辑功能暂时关闭，点击条目可定位到界面位置';
+  document.querySelector('.ap-foot').textContent =
+    '标注为评审辅助信息，可用列表页左上角开关整体隐藏；「下载定稿文案」可留存当前文案。';
+  editMode = false;
+}
+
+loadTextCfg();
+applyUiText();
+syncAllPriorities();
+renderPanel();
+if (hasLocalDraft) {
+  document.querySelector('.ap-foot').textContent =
+    '注意：当前为浏览器本地编辑的文案，尚未写入源文件；请点「下载定稿文案」交产品固化，避免换设备或清缓存后丢失。';
+}
+
+/* ================= 隐患详情页（按系统截图还原，与列表数据联动） ================= */
+const STATUS_ORDER = ['整改中', '已整改', '已验收'];
+const STEP_ROLE = ['隐患确认人', '整改责任人', '验收人'];
+
+/* 详情扩展字段：列表未提供的信息，均为演示数据【假设】，评审时按真实字段确认 */
+function detailExtra(r) {
+  return {
+    otherType: '2026年TP业务HSE督查',
+    objName: r.org + '公用工程',
+    dept: '公用工程组',
+    unit: '01公用工程站',
+    isContractor: '否',
+    reason: '使用原因',
+    profType: '安全-综合管理',
+    category: '管理排查类-职业卫生管理制度不完善或未按职业卫生管理排查',
+  };
+}
+
+/* 三步进度条：当前状态及之前节点蓝色高亮，后续节点置灰 */
+function renderDetailSteps(r) {
+  const cur = STATUS_ORDER.indexOf(r.status);
+  return STATUS_ORDER.map((s, idx) => {
+    const on = idx <= cur;
+    let sub = STEP_ROLE[idx] + '：';
+    let date = '';
+    if (idx === 0) { sub += '赵泽华'; date = '2026-11-13'; }
+    else if (cur >= idx) { sub += r.actor; date = (r.at || '').slice(0, 10); }
+    return `<div class="dv-step ${on ? 'on' : ''}">
+      <div class="circle">✓</div>
+      <div><div class="nm">${s}</div><div class="sub">${sub}</div>${date ? `<div class="sub">${date}</div>` : ''}</div>
+    </div>`;
+  }).join('<div class="dv-line"></div>');
+}
+
+/* 隐患基础信息：两列表单，末行长文本跨列 */
+function renderDetailFields(r) {
+  const ex = detailExtra(r);
+  const levelTag = `<span class="dv-lv ${r.level === '重大事故隐患' ? '' : 'a'}">${r.level}</span>`;
+  const fields = [
+    ['隐患名称', escapeHtml(r.desc)],
+    ['隐患状态', r.status],
+    ['所属单位', r.org],
+    ['二级单位', r.org2],
+    ['排查级别', r.level1],
+    ['排查类型(一)', r.type1],
+    ['排查类型(二)', r.type2],
+    ['其他督查类型', ex.otherType],
+    ['隐患等级', levelTag],
+    ['风险分析对象名称', ex.objName],
+    ['风险分析对象责任部门名称', ex.dept],
+    ['风险单元名称', ex.unit],
+    ['是否承包商隐患', ex.isContractor],
+    ['管理级别', r.mgr],
+    ['隐患原因', ex.reason],
+    ['隐患类型-按专业类型', ex.profType],
+  ];
+  let html = fields.map(([k, v]) =>
+    `<div class="dv-field"><div class="lb">${k}：</div><div class="vl">${v}</div></div>`).join('');
+  html += `<div class="dv-field full"><div class="lb">隐患类别_按检查类别：</div><div class="vl">${ex.category}</div></div>`;
+  return html;
+}
+
+function openDetail(i) {
+  const r = listRows[i];
+  if (!r) return;
+  document.getElementById('dvSteps').innerHTML = renderDetailSteps(r);
+  document.getElementById('dvGrid').innerHTML = renderDetailFields(r);
+  document.getElementById('listView').style.display = 'none';
+  document.getElementById('detailView').style.display = 'block';
+  document.querySelector('.content').scrollTop = 0;
+}
+function closeDetail() {
+  document.getElementById('detailView').style.display = 'none';
+  document.getElementById('listView').style.display = 'block';
+  document.querySelector('.content').scrollTop = 0;
+}
+document.getElementById('dvBack').onclick = closeDetail;
+
+renderList();
+</script>
+
+
+
+
+</body></html>
