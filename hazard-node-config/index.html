@@ -593,7 +593,7 @@
     <h3 data-page-node-id="ROqZ43Uj27n7AJ0AHn5wgR">需求文档功能点对照</h3>
     <button data-page-node-id="izwOX7Wx6GvghS1or3A2s6" class="ap-close" id="annoPanelClose" title="关闭">✕</button>
   </div>
-  <div data-page-node-id="CwCkdZJcFy8mqcZHUPgORO" class="ap-sub" id="apSub">《隐患验收节点分级配置需求文档》F8-V1.0 · 点击条目可定位到界面位置</div>
+  <div data-page-node-id="CwCkdZJcFy8mqcZHUPgORO" class="ap-sub" id="apSub">《隐患验收节点分级配置需求文档》F9-V1.1 · 点击条目可定位到界面位置</div>
   <div data-page-node-id="eHBs1CktRl2AdguJXWTk1X" class="ap-tools">
     <label data-page-node-id="dEDP6AVA3Unv1jsqrp06DG" class="anno-switch" id="apEditSwitch"><input data-page-node-id="t5WGPvsmBl3HEChbF5KXT3" type="checkbox" id="apEditToggle"> 编辑文案</label>
     <button data-page-node-id="vfkL4MSkfL4tRu4Qjx60KG" class="mini-btn" id="apCopyBtn">导出对照表</button>
@@ -1075,28 +1075,28 @@ function escapeHtml(s) {
 /* ================= 需求文档功能点标注 ================= */
 const FEATURES = {
   F1: { t: '配置入口与列表页面约束', inModal: false,
-        d: '列表页右上角保留「验收节点配置」入口；列表信息项沿用现状，操作列仅展示「详情」，不展示编辑按钮。',
+        d: '列表页右上角「验收节点配置」打开弹窗，默认查看流程详情；列表操作列展示「详情」与「撤回」，隐患状态列仅「整改中／已整改／已验收」三种取值。',
         pos: '列表页 · 右上角按钮、操作列表头' },
   F2: { t: '按隐患等级切换流程', inModal: true,
-        d: '以页签提供「重大事故隐患流程」「一般A级隐患流程」，左对齐展示并标注节点数；两套流程相互独立。',
+        d: '弹窗内以页签提供「重大事故隐患流程」「一般A级隐患流程」，左对齐展示并实时标注节点数；两套流程相互独立，详情态与配置态均可切换查看。',
         pos: '弹窗 · 隐患等级页签' },
-  F3: { t: '节点内联配置与即时生效', inModal: true,
-        d: '节点以卡片承载，名称、或签／会签、审批人在卡片上直接修改即时生效；卡片顺序即审批顺序，支持上移、下移与删除。',
-        pos: '弹窗 · 节点卡片' },
+  F3: { t: '流程详情与节点内联配置', inModal: true,
+        d: '弹窗分两态：打开默认为详情态，节点卡片只读展示节点名称、审批方式与审批人；点底部「配置」进入配置态后，名称、或签／会签、审批人在卡片上直接修改即时生效，卡片顺序即审批顺序，支持上移、下移与删除。',
+        pos: '弹窗（详情态／配置态）· 节点卡片' },
   F4: { t: '节点数量与完整性约束', inModal: true,
-        d: '一次只能增加一个节点（需先完善当前节点）；每套流程至少保留一个审批节点；名称或审批人缺失时不允许保存。',
-        pos: '弹窗 · 添加审批节点按钮、卡片删除操作' },
+        d: '配置态下一次只能增加一个节点（需先完善当前节点）；每套流程至少保留一个审批节点；名称或审批人缺失时不允许保存。',
+        pos: '弹窗（配置态）· 添加审批节点按钮、卡片删除操作' },
   F5: { t: '更新人与更新时间', inModal: true,
         d: '每套流程独立展示更新人与更新时间；确认保存时刷新为当前登录人与保存时刻，取消不改动。',
         pos: '弹窗 · 更新人／更新时间行' },
   F6: { t: '保存、校验与取消还原', inModal: true,
-        d: '确认时逐节点校验并红框定位；通过后保存生效；取消或关闭时还原到打开弹窗时的状态。',
-        pos: '弹窗 · 底部确认／取消按钮' },
+        d: '配置态点「确认」逐节点校验并红框定位，通过后保存生效并回到详情态；「取消」还原到进入配置前的状态并回到详情态；编辑中关闭弹窗同样还原。',
+        pos: '弹窗 · 底部配置／确认／取消按钮' },
   F7: { t: '审批流转规则', inModal: true,
-        d: '或签为任一审批人通过即通过，会签为全部通过才通过；节点按卡片从上到下依次流转，全部通过后验收审批结束。',
+        d: '或签为任一审批人通过即通过，会签为全部通过才通过；节点按卡片从上到下依次流转，全部通过后验收审批结束；节点配置即时对新上报隐患数据生效。',
         pos: '弹窗 · 规则说明条' },
   F8: { t: '流程生效范围', inModal: true,
-        d: '配置按流程所属单位＋隐患等级生效，所属单位本期只读；隐患发起验收时按等级读取对应流程生成审批任务。',
+        d: '配置按流程所属单位＋隐患等级生效，所属单位本期只读；新上报隐患按等级读取对应流程生成审批任务。',
         pos: '弹窗 · 流程所属单位' },
   F9: { t: '验收申请撤回', inModal: false,
         d: '列表操作列增加「撤回」：仅已提交且当前待审节点尚无审批动作的隐患可撤回；需二次确认，撤回后作废已生成审批任务，隐患状态保持「已整改」；本列表不提供重新提交入口；不满足条件的行按钮置灰并说明原因。',
@@ -1231,7 +1231,7 @@ apList.addEventListener('change', handleTextEdit);
 document.getElementById('annoPanelBtn').onclick = () => annoPanel.classList.add('show');
 document.getElementById('annoPanelClose').onclick = () => annoPanel.classList.remove('show');
 
-const AP_SUB_DEFAULT = '《隐患验收节点分级配置需求文档》F8-V1.0 · 点击条目可定位到界面位置';
+const AP_SUB_DEFAULT = '《隐患验收节点分级配置需求文档》F9-V1.1 · 点击条目可定位到界面位置';
 document.getElementById('apEditToggle').onchange = e => {
   editMode = EDIT_ENABLED && e.target.checked;
   document.getElementById('apSub').textContent = editMode
